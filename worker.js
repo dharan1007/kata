@@ -15,6 +15,10 @@ export default {
       const origin = publicBaseOrigin(env.PUBLIC_BASE_URL) ?? url.origin;
       return handleApi({request, env: {...env, PUBLIC_BASE_URL: origin}});
     }
+    if (url.pathname === '/googleb5f99c9024a083a5.html' && ['GET', 'HEAD'].includes(request.method)) {
+      // Serve Google's exact verification URL without Cloudflare's .html redirect.
+      return env.ASSETS.fetch(new Request(new URL('/googleb5f99c9024a083a5', url), request));
+    }
     if (url.pathname === '/server.json') {
       const origin = publicBaseOrigin(env.PUBLIC_BASE_URL) ?? url.origin;
       return Response.json({
