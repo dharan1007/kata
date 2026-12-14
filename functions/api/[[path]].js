@@ -10,6 +10,7 @@ import openapi from '../../api/openapi.js';
 import pricing from '../../api/pricing.js';
 import search from '../../api/search.js';
 import triage from '../../api/triage.js';
+import {handleCitationAudit} from '../../lib/server/citation-audit.js';
 
 const handlers=Object.freeze({agents,capabilities,'commercial-readiness':commercialReadiness,compile,execute,health,invoke,mcp,openapi,pricing,search,triage});
 const SECURITY_HEADERS={
@@ -66,6 +67,11 @@ function adaptResponse(){
 export async function onRequest({request,env}){
   const url=new URL(request.url);
   let route=url.pathname;
+  if(route==='/api/citation-audit'||route==='/api/webhook/billing'){
+    const output=await handleCitationAudit(request,env,route);
+    for(const [name,value] of Object.entries(SECURITY_HEADERS))output.headers.set(name,value);
+    return output;
+  }
   if(route==='/api/openalex/search')route='/api/search';
   if(route==='/api/readiness/commercial')route='/api/commercial-readiness';
   const handler=route.startsWith('/api/')?handlers[route.slice('/api/'.length)]:null;

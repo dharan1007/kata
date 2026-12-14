@@ -15,6 +15,7 @@ export function landing() {
         <a href="#method">How it works</a>
         <a href="/learn" data-nav>Learn</a>
         <a href="/developers" data-nav>Developers</a>
+        <a href="/pricing">Citation audit</a>
       </nav>
       <div class="silk-actions">
         ${instructionButton('start')}

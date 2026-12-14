@@ -3,6 +3,8 @@ dist/
 artifacts/
 .vercel/
 .wrangler/
+.dev.vars
+.dev.vars.*
 .DS_Store
 *.tgz
 *.log
