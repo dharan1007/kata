@@ -21,7 +21,13 @@ const sourceEvidence=await inspectSource();
 await fs.rm(out,{recursive:true,force:true});
 await fs.mkdir(path.join(out,'src'),{recursive:true});
 
-const assets=['index.html','style.css','favicon.svg','robots.txt','src/main.js','src/app.js','src/webmcp.js','src/runtime-probe.js','src/api-discovery.js','src/api-adapter.js','src/api-execution.js','src/mcp-adapter.js','src/workflow-studio.js','src/library.js','src/workspace-store.js','lib/shared/tool-contracts.js','lib/shared/openalex-work-types.js','lib/shared/research-filters.js','lib/shared/schema.js','lib/shared/mcp-trace-context.js','lib/shared/workspace-commands.js','lib/shared/research-graph.js'];
+const assets=[
+  'index.html','style.css','silk.css','instructions.css','robots.txt',
+  'fonts/doto-latin-900-normal.woff2','fonts/doto-LICENSE.txt',
+  'fonts/instrument-serif-latin-400-normal.woff2','fonts/instrument-serif-latin-400-italic.woff2',
+  'fonts/instrument-serif-LICENSE.txt',
+  'src/landing.js','src/instructions.js','src/guide-topics.js',
+  'src/main.js','src/app.js','src/webmcp.js','src/runtime-probe.js','src/api-discovery.js','src/api-adapter.js','src/api-execution.js','src/mcp-adapter.js','src/workflow-studio.js','src/library.js','src/workspace-store.js','lib/shared/tool-contracts.js','lib/shared/openalex-work-types.js','lib/shared/research-filters.js','lib/shared/schema.js','lib/shared/mcp-trace-context.js','lib/shared/workspace-commands.js','lib/shared/research-graph.js'];
 const extensionAssets=['manifest.json','popup.html','popup.js','popup.css','README.md'];
 const integrity={version:'3.0.0',generatedAt:new Date().toISOString(),assets:{}};
 async function emit(rel,bytes){const dst=path.join(out,rel);await fs.mkdir(path.dirname(dst),{recursive:true});await fs.writeFile(dst,bytes);integrity.assets[`/${rel}`]={sha256:createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length};}

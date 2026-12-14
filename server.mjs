@@ -22,6 +22,7 @@ const API_HANDLERS=Object.freeze({
 });
 const SPA_ROUTES=new Set(['/dashboard','/research','/automations','/teach','/tools','/developers','/activity','/learn','/settings']);
 const MIME_TYPES=Object.freeze({
+  '.woff2':'font/woff2',
   '.css':'text/css; charset=utf-8',
   '.html':'text/html; charset=utf-8',
   '.ico':'image/x-icon',

@@ -1,0 +1,195 @@
+/* Shared, non-modal help. Section buttons sit beside the work they explain. */
+button.guide-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .54em;
+  min-height: 42px;
+  padding: 7px 15px;
+  border: 1px solid #494949;
+  border-radius: 50px;
+  background: #111;
+  color: #fafafa;
+  font: 550 .9rem/1.2 system-ui, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  margin: 0;
+  flex: none;
+  width: max-content;
+  max-width: 100%;
+}
+.guide-pill::before {
+  content: "?";
+  display: inline-grid;
+  place-items: center;
+  width: 1.2em;
+  height: 1.2em;
+  border-radius: 50%;
+  color: var(--red);
+  border: 1px solid currentColor;
+  font-size: .95em;
+  font-weight: 700;
+}
+button.guide-small {
+  padding: 6px 11px;
+  min-height: 34px;
+  font-size: .79rem;
+  color: #d3d3d3;
+  background: transparent;
+  border-color: #383838;
+  margin-block: 4px;
+}
+:is(.section-bar, .global-record, .record-banner) .guide-small { margin-left: auto }
+.section-bar .guide-small { order: 2 }
+#library > .guide-small, .teach-grid details > .guide-small, .search details > .guide-small,
+[data-kata-library] > .guide-small, .settings-grid details > .guide-small { display: flex; margin-block: 12px }
+#library > h3, [data-studio] > h2, [data-studio] > h3, .restore-panel h2,
+.docs h2, .protocol-cards h2, .settings-grid h2, .page > .section > h2 { margin-bottom: 8px }
+.page > .section > h2 + .guide-small, .docs h2 + .guide-small,
+[data-studio] h2 + .guide-small, .protocol-cards h2 + .guide-small,
+.settings-grid h2 + .guide-small, .restore-panel h2 + .guide-small {
+  display: flex;
+  margin-bottom: 14px;
+}
+.page > .guide-small { margin: 16px 0 10px }
+.guide-pill:hover, .guide-pill[aria-expanded=true] { border-color: var(--red); color: #fff; background-color: #1d1111 }
+.guide-desk {
+  position: fixed;
+  z-index: 20;
+  inset: auto max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) auto;
+  width: min(365px, calc(100vw - 36px));
+  max-height: calc(100vh - 36px);
+  max-height: calc(100dvh - 36px - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 18px;
+  border: 1px solid #535353;
+  background: #131313;
+  color: var(--paper);
+  box-shadow: 0 18px 55px #0009;
+  font-family: system-ui, sans-serif;
+  font-size: .96rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.guide-desk[hidden], .guide-desk [hidden], .guide-mini .guide-content { display: none }
+.guide-top, .guide-controls { display: flex; align-items: center; gap: 8px }
+.guide-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 10px 8px 19px;
+  background: #131313;
+  border-bottom: 1px solid #373737;
+}
+.guide-top strong { margin-right: auto; font: 900 16px/1.3 var(--matrix); text-transform: uppercase; letter-spacing: .06em }
+.guide-top button {
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  width: 39px;
+  height: 39px;
+  flex: none;
+  font: 400 23px/1 sans-serif;
+  background: #242424;
+}
+.guide-mini { width: max-content; max-width: calc(100vw - 24px); border-radius: 32px }
+.guide-mini .guide-top { padding-block: 4px; border-bottom: none }
+.guide-mini .guide-top strong { font: 600 .85rem/1.2 system-ui, sans-serif; letter-spacing: 0; text-transform: none }
+.guide-content { padding: 18px 20px 20px }
+.guide-content select {
+  width: 100%;
+  min-height: 44px;
+  font: 500 .95rem/1.4 system-ui, sans-serif;
+  padding: 8px;
+  background: #080808;
+  border: 1px solid #4c4c4c;
+  border-radius: 8px;
+  color: #eee;
+}
+.guide-progress { font: 900 15px/1.3 var(--matrix); color: #ff7870; margin: 22px 0 6px; text-transform: uppercase }
+.guide-current h2 { font: 400 2.1rem/1.08 var(--serif); letter-spacing: -.012em; margin: 0; scroll-margin-top: 80px }
+.guide-detail { color: #ddd; margin-block: 12px }
+.guide-content details { margin: 6px 0 14px }
+.guide-content summary { cursor: pointer; padding-block: 9px; color: #eee }
+.guide-content details p { color: #c6c6c6; margin: 0 0 12px }
+.guide-desk button:not(:disabled):hover { border-color: #bbb }
+.guide-locate { padding: 6px 0; min-height: 42px; background: none; border: 0; color: #ff7870; font-weight: 650 }
+.guide-locate:hover { text-decoration: underline }
+.guide-controls { border-top: 1px solid #373737; padding-top: 15px }
+.guide-controls button { min-height: 44px; padding-inline: 18px; border-radius: 30px; font-weight: 600; border-color: #505050 }
+.guide-controls button:disabled { color: #989898; cursor: default; border-color: #343434 }
+.guide-controls button:last-child { background: var(--paper); color: #111; margin-left: auto }
+.guide-target { outline: 2px solid var(--red) !important; outline-offset: 4px; scroll-margin-block: 70px }
+:where(.silk, .page, .guide-desk, .rail) :focus-visible, .guide-pill:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Reflow long input values and technical labels while keeping controls reachable. */
+.rail { overflow-y: auto }
+.page, .shell, .stage, .callout, .page-head { overflow-wrap: anywhere }
+.page-head, .section-bar, .record-banner, .global-record, .connection, .callout { flex-wrap: wrap }
+.page-head > div:first-child { flex: 1 1 22rem; min-width: 0 }
+.page-head { align-items: flex-start; gap: 18px }
+.page-head h1 { font: 400 clamp(2.75rem, 5.4vw, 5.4rem)/1.06 var(--serif); letter-spacing: -.025em }
+.page-head .eyebrow, .brand strong { font: 900 15px/1.3 var(--matrix); color: #ff7770; letter-spacing: .1em }
+.brand strong { color: white; font-size: 26px }
+.rail nav a.active em { color: var(--red) }
+.rail nav em, .activity-list time, .metrics span, .empty, .brand small, .section-bar > span { color: #aaa }
+.page :is(article, label, form, details, select, pre, input, textarea, code, .section, .preview-panel, .builder > *) { min-width: 0; max-width: 100% }
+.page :is(details > summary) { cursor: pointer }
+.page pre { word-break: break-word }
+[data-studio] :is(input,select), .restore-panel input, .page :is(input,select,textarea) {
+  color: #eee;
+  background-color: #101010;
+  border: 1px solid #464646;
+  border-radius: 6px;
+  min-height: 42px;
+  padding: 9px;
+  accent-color: var(--red);
+}
+.page input[type=checkbox] { min-height: 0 }
+.page [data-studio="library"] > :is(select,input) { margin-block: 5px; width: min(100%, 22rem); display: block }
+.page [data-studio="library"] > summary, [data-kata-library] > summary { padding-block: 12px }
+.page [data-studio="library"], [data-kata-library] { border-block: 1px solid var(--hairline); padding-block: 6px }
+.page [data-studio="library"][open] { padding-bottom: 20px }
+.page [data-studio="library"] h3 { margin-top: 24px }
+.page button:not(.guide-pill):not(:disabled):hover { border-color: #aaa }
+.page button:not(.guide-pill):disabled { opacity: .66; cursor: default }
+.page .primary:hover { filter: brightness(1.1) }
+.page .section-bar { gap: 9px; align-items: center }
+.page .callout.warn, .record-banner, .global-record, #storage-warning { border-color: #713632; background-color: #190d0c }
+.page .global-record span, .global-record span { color: #ff8279 }
+.callout[role="alert"] { color: #eee; gap: 12px }
+#storage-warning { max-width: 48rem; margin: 10svh auto; padding: 2rem }
+@media (max-width: 1180px) {
+  .goal-grid, .status-grid { grid-template-columns: repeat(2, minmax(0,1fr)) }
+  .trace li { grid-template-columns: 25px 1fr }
+  .trace code { grid-column: 2 }
+  .form-grid, .developer-console { grid-template-columns: minmax(0,1fr) }
+}
+@media (max-width: 850px) {
+  .teach-grid, .builder { grid-template-columns: minmax(0,1fr) }
+}
+@media (max-width: 720px) {
+  .guide-desk { inset: auto 10px max(10px,env(safe-area-inset-bottom)) auto; width: calc(100% - 20px) }
+  .guide-mini { width: max-content }
+  .guide-content { padding: 15px }
+  .page-head { flex-direction: column; gap: 16px }
+  .page-head > div:first-child { flex: 0 1 auto }
+  .page-head .eyebrow { margin-top: 0 }
+  .goal-grid, .status-grid { grid-template-columns: minmax(0,1fr) }
+  .record-banner, .connection { align-items: flex-start; flex-direction: column }
+  .global-record { padding: 9px; gap: 6px }
+  .global-record .guide-small { margin-left: 0 }
+  .automation-list article, .activity-list article > div { flex-wrap: wrap; gap: 10px }
+  .page :is(input, select, textarea), .guide-content select { font-size: 16px }
+  .guide-small { min-height: 40px }
+}
+@media (max-width: 370px) {
+  .guide-controls button { padding-inline: 12px }
+  .guide-mini .guide-top { padding-left: 13px }
+  .guide-top button { width: 35px; height: 35px }
+  .silk-nav button.guide-pill { padding-inline: 8px; font-size: .8rem }
+}
