@@ -4,7 +4,7 @@
 
 KATA combines live scholarly search, a durable browser workspace, demonstration-derived workflow programs, browser/API interoperability diagnostics, and one canonical semantic engine exposed through HTTPS, MCP, WebMCP, model-native schemas and a dependency-free CLI.
 
-[Try KATA](https://kata-webmcp.vercel.app) · [Production contract](docs/PRODUCTION.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+[Production contract](docs/PRODUCTION.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 [![KATA Verification](https://github.com/dharan1007/kata/actions/workflows/verify.yml/badge.svg)](https://github.com/dharan1007/kata/actions/workflows/verify.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -46,11 +46,7 @@ See [Running a research worker](docs/WORKER.md) for recurring provider queries o
 
 ## Public product
 
-The canonical deployment is:
-
-```text
-https://kata-webmcp.vercel.app
-```
+The canonical deployment uses the Cloudflare Worker origin configured in `PUBLIC_BASE_URL`.
 
 Product routes include `/research`, `/dashboard`, `/automations`, `/teach`, `/tools`, `/developers`, `/activity`, `/learn`, and `/settings`.
 

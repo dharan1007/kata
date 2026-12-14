@@ -1,12 +1,8 @@
 import {readJsonBody,send} from '../lib/server/http.js';
-import {handleMcpRequest,MCP_VERSION,LEGACY_MCP_VERSION} from '../lib/server/mcp.js';
+import {allowedMcpOrigins,handleMcpRequest,MCP_VERSION} from '../lib/server/mcp.js';
 
 const SERVER_INFO={name:'kata-webmcp',version:'3.0.0'};
 const SERVER_INFO_META='io.modelcontextprotocol/serverInfo';
-
-function allowedOrigins(env=process.env){
-  return String(env.MCP_ALLOWED_ORIGINS??'').split(',').map(x=>x.trim()).filter(Boolean);
-}
 
 function applyCors(req,res,origins){
   const origin=req.headers?.origin??req.headers?.Origin;
@@ -71,7 +67,7 @@ function requestCancellation(req,res){
 }
 
 export default async function handler(req,res,{env=process.env}={}){
-  const origins=allowedOrigins(env);
+  const origins=allowedMcpOrigins(env);
   const corsAllowed=applyCors(req,res,origins);
   if(req.method==='OPTIONS'){
     if(!corsAllowed)return send(res,403,{error:'ORIGIN_NOT_ALLOWED'},{Vary:'Origin'});

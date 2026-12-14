@@ -7,11 +7,5 @@
   "repository": {
     "url": "https://github.com/dharan1007/kata",
     "source": "github"
-  },
-  "remotes": [
-    {
-      "type": "streamable-http",
-      "url": "https://kata-webmcp.vercel.app/api/mcp"
-    }
-  ]
+  }
 }

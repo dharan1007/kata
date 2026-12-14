@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import {assertResearchFilterProvenance,researchSearchParams} from '../lib/shared/research-filters.js';
+import {PUBLIC_BASE_URL} from '../lib/shared/public-base-url.js';
 
 const DEFAULT_BASE='http://127.0.0.1:4173';
-const CANONICAL_ORIGIN='https://kata-webmcp.vercel.app';
 const MAX_RESPONSE_BYTES=2*1024*1024;
 const TIMEOUT_MS=10000;
 
@@ -17,7 +17,7 @@ Usage
   kata invoke <tool> [--args '{"key":"value"}'] [--base URL]
   kata doctor [--base URL]
 
-Start a local server with npm start after building. Default base is ${DEFAULT_BASE}.
+Start a local server with npm start after building. Default base is PUBLIC_BASE_URL when set, otherwise ${DEFAULT_BASE}.
 The KATA core is free. If using KATA_TOKEN for a protected endpoint, specify --base explicitly.
 `;}
 function cliError(message,code=2){const error=new Error(message);error.exitCode=code;throw error;}
@@ -46,7 +46,7 @@ function parse(command,argv){
 function baseUrl(value){
   if(process.env.KATA_TOKEN&&!value)cliError('TOKEN_REQUIRES_EXPLICIT_BASE');
   let url;
-  try{url=new URL(value??DEFAULT_BASE);}catch{cliError('INVALID_BASE_URL');}
+  try{url=new URL(value??PUBLIC_BASE_URL??DEFAULT_BASE);}catch{cliError('INVALID_BASE_URL');}
   const local=['localhost','127.0.0.1','[::1]'].includes(url.hostname);
   if(url.protocol!=='https:'&&!(local&&url.protocol==='http:'))cliError('HTTPS_BASE_REQUIRED');
   if(url.username||url.password||url.search||url.hash)cliError('INVALID_BASE_URL');
@@ -94,7 +94,7 @@ async function doctor(base){
   for(const [name,path] of checks){const started=Date.now();try{results[name]={ok:true,latencyMs:Date.now()-started,data:await request(base,path)};}catch(error){results[name]={ok:false,latencyMs:Date.now()-started,error:String(error?.message||error)};}}
   const release=results.release?.data,health=results.health?.data,capabilities=results.capabilities?.data;
   const pricing=results.pricing?.data,plans=pricing?.plans;
-  const canonicalTarget=base.origin===CANONICAL_ORIGIN;
+  const canonicalTarget=base.origin===PUBLIC_BASE_URL;
   const source=release?.source;
   const sourceBound=source?.provenance==='source-bound'&&typeof source?.sha==='string';
   const localSourceVerified=source?.provenance==='asserted'&&source?.authority==='explicit'&&source?.verification?.clean===true&&source?.verification?.headMatches===true;

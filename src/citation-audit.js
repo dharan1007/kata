@@ -1,5 +1,5 @@
 const messages = {
-  PAYMENT_PENDING: 'Waiting for Dodo to confirm the test payment. Check again in a few seconds.',
+  PAYMENT_PENDING: 'Waiting for Dodo to confirm the payment. Check again in a few seconds.',
   INVALID_CLAIM: 'Start the checkout again from this browser.',
   INVALID_TOKEN: 'The audit pass token is invalid.',
   PASS_USED: 'This pass already audited a different submission. Paste the original text to download its manifest again.',
@@ -7,7 +7,7 @@ const messages = {
   INPUT_LIMIT: 'Enter up to 30 nonempty lines and 16 KB of text, with at most 30 citations.',
   NO_CITATIONS: 'Add at least one DOI or a title followed by a vertical bar and year. Your pass is still available.',
   OPENALEX_UNAVAILABLE: 'OpenAlex is temporarily unavailable. Your pass is still available. Try again shortly.',
-  AUDIT_UNAVAILABLE: 'The Citation Audit test service is unavailable. Try again later.'
+  AUDIT_UNAVAILABLE: 'The Citation Audit service is unavailable. Try again later.'
 };
 const judgments = {
   doi_found:'DOI found',
@@ -65,7 +65,7 @@ function showAudit(token) {
   el('#audit-purchase').hidden = true;
   el('#audit-editor').hidden = false;
   el('#audit-input').focus();
-  status('Test pass unlocked. You can copy the token before closing this tab.');
+  status('Audit pass unlocked. You can copy the token before closing this tab.');
 }
 
 async function claimPass() {
@@ -88,7 +88,7 @@ function startCheckout() {
   if (!config?.ready) return;
   const key = makeKey();
   try { sessionStorage.setItem(claimStore, JSON.stringify({key})); }
-  catch { status('Allow browser session storage to start a test checkout.', true); return; }
+  catch { status('Allow browser session storage to start checkout.', true); return; }
   void beginCheckout(key);
 }
 
@@ -98,7 +98,9 @@ async function beginCheckout(key) {
   try {
     const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)));
     const checkoutId = [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
-    const checkout = new URL('https://test.checkout.dodopayments.com/buy/' + config.productId);
+    const checkoutOrigin = config.mode === 'test'
+      ? 'https://test.checkout.dodopayments.com' : 'https://checkout.dodopayments.com';
+    const checkout = new URL('/buy/' + config.productId, checkoutOrigin);
     checkout.search = new URLSearchParams({
       quantity:'1', redirect_url:location.origin + '/pricing', showDiscounts:'false',
       paymentCurrency:'USD', showCurrencySelector:'false', metadata_kata_claim:checkoutId
@@ -106,7 +108,7 @@ async function beginCheckout(key) {
     location.assign(checkout.href);
   } catch {
     button.disabled = false;
-    status('Could not open Dodo test checkout. Try again.', true);
+    status('Could not open Dodo checkout. Try again.', true);
   }
 }
 
@@ -152,7 +154,7 @@ el('#audit-resume').addEventListener('submit', async event => {
   event.preventDefault();
   const input = el('#resume-token');
   const token = input.value.trim();
-  if (!/^kata_audit_test_[A-Za-z0-9_-]{43}$/.test(token)) { status(messages.INVALID_TOKEN, true); return; }
+  if (!/^kata_audit_(?:test|live)_[A-Za-z0-9_-]{43}$/.test(token)) { status(messages.INVALID_TOKEN, true); return; }
   const button = event.currentTarget.querySelector('button');
   button.disabled = true;
   try {
@@ -206,7 +208,9 @@ el('#audit-form').addEventListener('submit', async event => {
 try {
   const response = await fetch('/api/citation-audit', {cache:'no-store'});
   config = await response.json();
-  if (!config.ready || config.mode !== 'test') throw Error();
+  if (!config.ready || !['test','live'].includes(config.mode)) throw Error();
+  el('#audit-mode').hidden = config.mode !== 'test';
+  el('#audit-buy').textContent = config.mode === 'test' ? 'Open test checkout' : 'Buy audit pass';
   el('#audit-buy').disabled = false;
   const checkout = pendingCheckout();
   el('#audit-claim').hidden = !checkout?.paymentId;
