@@ -3,9 +3,15 @@
   "name": "io.github.dharan1007/kata",
   "title": "KATA Research Automation",
   "description": "Deterministic research automation with live OpenAlex search and reusable workflow programs.",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "repository": {
     "url": "https://github.com/dharan1007/kata",
     "source": "github"
-  }
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://kata.dharan-poduvu.workers.dev/api/mcp"
+    }
+  ]
 }
