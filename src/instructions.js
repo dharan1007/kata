@@ -48,9 +48,7 @@ const areas = {
     ['.section-bar', 'tools', 'append']
   ],
   '/developers': [
-    ['.protocol-cards article h2', 'protocols'],
-    ['.section-bar', 'developers', 'append'],
-    ['.page > .section:last-child h2', 'protocols']
+    ['#api-reference-heading', 'protocols']
   ],
   '/learn': ['search', 'rules', 'teach', 'protocols', 'manage'].map((topic,i) =>
     [`.docs > article:nth-of-type(${i+1}) h2`,topic]),

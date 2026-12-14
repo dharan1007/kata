@@ -183,20 +183,24 @@ export const guides = {
   developers: {
     title: 'Use the API console', path: '/developers',
     steps: [
-      ['Choose a tool', 'Open the Tool list in Live API console. Use OpenAPI to check the request contract before making a call.', '.developer-console select'],
-      ['Write valid JSON', 'Replace Arguments with the fields for your selected tool. Keep credentials and private notes out of requests.', '.developer-console textarea'],
-      ['Invoke and inspect', 'Invoke real tool sends a live request. Read the response below the button. Check the tool name, required fields, and types if it fails.', '.developer-console button']
+      ['Choose an endpoint', 'Open API reference and expand the GET or POST operation you want to use. The raw OpenAPI document is available as a download for API clients.', '#api-reference'],
+      ['Check the inputs', 'Read the required parameters, types, and response codes. Expand the request example to inspect a copyable cURL command.', '.api-operations'],
+      ['Try a live search', 'Expand GET /api/search. Enter a real research query and select a provider. Sending it makes a read-only search and does not save papers.', '.api-search-form'],
+      ['Call a KATA tool', 'Choose a tool in the console. Read its schema, then enter matching JSON arguments. Send request calls the KATA server.', '.api-console-fields'],
+      ['Review the response', 'Responses hide values whose field names look like credentials. Use Reveal sensitive values only when you trust the current screen.', '#developer-response']
     ],
-    tip: 'Capabilities unavailable means the tool list could not be loaded. Check the HTTP API under Settings, then reload this page.'
+    tip: 'The API console does not send your browser library to the server. Use the Research page to save papers in this browser.'
   },
   protocols: {
-    title: 'Connect a client', path: '/developers',
+    title: 'Connect an API client', path: '/developers',
     steps: [
-      ['Choose the connection', 'Use WebMCP for a supported browser workspace. For a server client, use the HTTP or MCP endpoint shown here.', '.protocol-cards'],
-      ['Read the contract', 'Open OpenAPI for the HTTP contract or GET /api/agents for framework tool definitions. Check required arguments before using a tool.', 'a[href="/api/openapi"]'],
-      ['Build the request', 'For MCP, follow the example below the console. Match the method and tool name in the headers to the JSON-RPC request.', '.page > .section:last-child pre']
+      ['Choose an endpoint', 'Use the API reference to read each HTTP method, route, inputs, and response codes.', '#api-reference'],
+      ['Download the schema', 'Download OpenAPI JSON when your API client needs the machine-readable contract. You remain in the same KATA page.', '.api-download'],
+      ['Prepare an MCP request', 'Expand POST /api/mcp to see its required headers and a tools/list example. A bearer token is needed only if the server owner configured one.', '#api-op-mcp-post'],
+      ['Handle access privately', 'If your server requires a token, enter it in the optional masked field. It stays in this tab and is not sent by the help page.', '#api-mcp-token'],
+      ['Understand tool scope', 'The API tool console sends arguments to the server and does not read this browser’s saved research workspace.', '.api-console-fields']
     ],
-    tip: 'The server console does not automatically have access to the library stored in this browser.'
+    tip: 'The raw /api/openapi route returns JSON for software clients. Human-readable endpoint details appear in API reference.'
   },
   activity: {
     title: 'Understand activity', path: '/activity',

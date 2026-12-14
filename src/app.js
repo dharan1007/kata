@@ -1,5 +1,6 @@
+import {renderApiReference, maskSensitiveOutput, refreshMcpExample} from './api-reference.js';
 import {landing} from './landing.js';
-import {installInstructions} from './instructions.js';
+import {installInstructions,instructionButton} from './instructions.js';
 import {createWebMcpRegistry} from './webmcp.js';
 import {installWorkflowStudio} from './workflow-studio.js';
 import {createWorkspacePersistence} from './workspace-store.js';
@@ -210,7 +211,7 @@ export function createApp(root,{storageBackend}={}){
     }
   }
 
-  let {state,recoveryRaw,readUnavailable=false}=loadState(workspacePersistence.adapter),route=location.pathname,health=null,webmcp={supported:false,active:[],error:null},developerTools=[];let automationDraft=null,automationPreview=null,developerOutput='Choose a tool and send a real request.',resetConfirmation=null,restorePreview=null,restoreError=null;let importAttempt=0,restoreBase=null;let searchDraft=null,researchError=null,disposed=false,workspaceTransaction=false;
+  let {state,recoveryRaw,readUnavailable=false}=loadState(workspacePersistence.adapter),route=location.pathname,health=null,webmcp={supported:false,active:[],error:null},developerTools=[],developerToolName='';let apiReference=null,apiReferenceStarted=false,apiReferenceError=null,showSensitiveOutput=false,showApiSearchSecrets=false,apiSearchOutput='',developerArgs='{}';let automationDraft=null,automationPreview=null,developerOutput='Select a KATA tool and enter its arguments as JSON.',resetConfirmation=null,restorePreview=null,restoreError=null;let importAttempt=0,restoreBase=null;let searchDraft=null,researchError=null,disposed=false,workspaceTransaction=false;
   const persist=({transactionCommit=false,signal,allowRecoveryOverwrite=false}={})=>{
     if(workspaceTransaction&&!transactionCommit)return Promise.resolve(false);
     const write=workspacePersistence.save(state,{recoveryPending:recoveryRaw!==null,readUnavailable,allowRecoveryOverwrite,signal});
@@ -357,11 +358,27 @@ export function createApp(root,{storageBackend}={}){
     }finally{workspaceTransaction=false;render();}
     return{completed:data.completed,workspaceSummary:summary()};
   }
-  async function refreshDeveloperTools(){try{const data=await request('/api/capabilities');developerTools=data.capabilities.tools;updateStatus();}catch(error){developerTools=[];developerOutput=JSON.stringify({ok:false,error:'CAPABILITIES_UNAVAILABLE',details:error.message},null,2);updateStatus();}}
+  async function refreshDeveloperTools(){try{const data=await request('/api/capabilities');developerTools=data.capabilities.tools;developerToolName=developerTools[0]?.name??'';updateStatus();}catch(error){developerTools=[];developerOutput=JSON.stringify({ok:false,error:'CAPABILITIES_UNAVAILABLE',details:error.message},null,2);updateStatus();}}
+  function apiReferencePage(){
+    if(apiReference)return renderApiReference(apiReference,esc);
+    if(apiReferenceError)return `<section id="api-reference" class="section api-reference" role="alert"><h2>API reference could not be loaded</h2><p>${esc(apiReferenceError)}</p><button type="button" data-retry-api-reference>Retry</button></section>`;
+    return '<section id="api-reference" class="section api-reference" aria-live="polite"><h2>API reference</h2><p>Loading the endpoint descriptions…</p></section>';
+  }
+  async function loadApiReference(){
+    if(apiReferenceStarted)return;
+    apiReferenceStarted=true;apiReferenceError=null;
+    try{apiReference=await request('/api/openapi');}
+    catch(error){apiReferenceError=human(error.message,error.details);}
+    if(!disposed&&route==='/developers'){
+      const section=root.querySelector('#api-reference');
+      if(section){section.outerHTML=apiReferencePage();refreshMcpExample(root);}
+      else render();
+    }
+  }
   const registry=createWebMcpRegistry({getWorkspace:()=>state.workspace,setWorkspace:x=>{if(workspaceTransaction)throw new Error('WORKSPACE_BUSY');state.workspace=x;persist();render();},search,summary,listAutomations:()=>clone(state.automations),runAutomation,listPrograms:()=>clone(state.programs.filter(p=>p.browserApproved!==false)),executeProgram},s=>{webmcp=s;if(!disposed)updateStatus();});
   const disposeWorkflowStudio=installWorkflowStudio(root,{getState:()=>state,persist,render,refresh:()=>registry.refresh(),busy:()=>workspaceTransaction});
   const disposeInstructions=installInstructions(root,{navigate,busy:()=>workspaceTransaction,getState:()=>state});
-  function navigate(path){history.pushState({},'',path);route=path;window.scrollTo({top:0,behavior:'auto'});render();
+  function navigate(path){showSensitiveOutput=false;showApiSearchSecrets=false;history.pushState({},'',path);route=path;window.scrollTo({top:0,behavior:'auto'});render();
     const title=root.querySelector?.('.page h1, .silk h1');
     if(title?.focus){title.tabIndex=-1;title.focus({preventScroll:true});}
   }
@@ -440,7 +457,48 @@ export function createApp(root,{storageBackend}={}){
   function trace(slot){const d=state.demos[slot];return d.length?`<ol class="trace">${d.map((x,i)=>{const args=x.kind==='SET_NOTE'?{workId:x.args?.workId,note:'[private note omitted]'}:x.args;return`<li><span>${i+1}</span><b>${esc(x.kind)}</b><code>${esc(JSON.stringify(args))}</code></li>`;}).join('')}</ol>`:`<div class="empty compact"><p>No actions captured.</p></div>`;}
   function teach(){return`<section class="page">${head('PROGRAMMING BY DEMONSTRATION','Teach a tool','Save, tag or prioritize two different papers in the same order. Review which values change before installing your routine.')}<div class="teach-grid"><article><div class="section-bar"><h2>Demo A</h2><button data-record="A" class="${state.recording==='A'?'primary':''}">${state.recording==='A'?'Recording…':'Record A'}</button></div>${trace('A')}</article><article><div class="section-bar"><h2>Demo B</h2><button data-record="B" class="${state.recording==='B'?'primary':''}">${state.recording==='B'?'Recording…':'Record B'}</button></div>${trace('B')}</article></div>${state.recording?`<div class="callout warn"><b>Demo ${state.recording} is active.</b><span>Go to Research and perform the semantic actions you want to teach.</span><button data-stop-recording>Finish demo</button></div>`:''}${state.demos.A.length&&state.demos.B.length&&!state.recording&&!state.teachingExamples?.length?`<form data-form="compile" class="compile"><label>Tool name<input name="name" value="triage_research" pattern="[A-Za-z0-9_. -]{1,128}" required></label><button class="primary">Install legacy two-example tool</button></form>`:''}<section class="section"><div class="section-bar"><h2>Installed learned tools</h2><span>${state.programs.length}</span></div>${state.programs.length?state.programs.map(p=>`<article class="program"><h3><code>${esc(p.name)}</code></h3><p>${esc(p.description)}</p><pre>${esc(JSON.stringify(p.inputSchema,null,2))}</pre><button type="button" data-toggle-exposure="${esc(p.name)}">${p.browserApproved===false?'Allow browser clients to run this tool':'Stop exposing this tool to browser clients'}</button></article>`).join(''):`<div class="empty"><p>No learned programs installed.</p></div>`}</section></section>`;}
   function tools(){return`<section class="page">${head('AGENT SURFACE','Tools','Check which tools your browser can use and run the workflows you have installed.')}<div class="connection ${webmcp.supported&&!webmcp.error?'good':''}"><div><p class="eyebrow">WEBMCP</p><h2>${webmcp.supported?(webmcp.error?'Registration error':`${webmcp.active.length} tools registered`):'Compatibility mode'}</h2><p>${webmcp.supported?'Using document.modelContext with abortable registrations.':'This browser does not expose document.modelContext. HTTP and MCP still work.'}</p></div><button data-refresh-webmcp>Refresh</button></div><section class="section"><div class="section-bar"><h2>${webmcp.active.length?'Active browser tools':'Built-in tool names'}</h2></div><div class="tool-grid">${(webmcp.active.length?webmcp.active:['kata_search_research','kata_workspace_summary','kata_list_automations','kata_run_automation','kata_list_learned_tools']).map(n=>`<article><span class="pill">${state.programs.some(p=>p.name===n)?'LEARNED':'BUILT IN'}</span><h3><code>${esc(n)}</code></h3></article>`).join('')}</div></section></section>`;}
-  function developers(){const options=developerTools.length?developerTools.map(t=>`<option value="${esc(t.name)}">${esc(t.name)}</option>`).join(''):'<option value="" disabled selected>Capabilities unavailable</option>';return`<section class="page">${head('PROTOCOL CONTROL PLANE','Developers','Use the protocol your agent already speaks. All bridges derive from the same canonical tool registry.')}<div class="protocol-cards"><article><span>MCP 2026-07-28</span><h2>POST /api/mcp</h2><p>Stateless JSON-RPC with MCP-Protocol-Version, Mcp-Method and Mcp-Name routing headers.</p></article><article><span>Generic HTTP</span><h2>POST /api/invoke</h2><p>Invoke any canonical tool with <code>{ name, arguments }</code>.</p></article><article><span>WebMCP</span><h2>document.modelContext</h2><p>Stateful browser tools operate on the same visible local workspace.</p></article><article><span>Framework bridges</span><h2>GET /api/agents</h2><p>OpenAI function and Anthropic tool definitions generated from canonical schemas.</p></article></div><section class="section"><div class="section-bar"><h2>Live API console</h2><a href="/api/openapi" target="_blank" rel="noreferrer">OpenAPI ↗</a></div><form data-form="developer" class="developer-console"><label>Tool<select name="tool">${options}</select></label><label>Arguments<textarea name="args" rows="9">${esc(JSON.stringify({query:'web agents',limit:3},null,2))}</textarea></label><button class="primary" ${developerTools.length?'':'disabled'}>Invoke real tool</button><pre>${esc(developerOutput)}</pre></form></section><section class="section"><h2>MCP request example</h2><pre>POST /api/mcp\nContent-Type: application/json\nAccept: application/json, text/event-stream\nMCP-Protocol-Version: 2026-07-28\nMcp-Method: tools/call\nMcp-Name: kata_search_research\n\n{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"kata_search_research","arguments":{"query":"web agents","limit":3},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/clientInfo":{"name":"kata-developer-console","version":"1.0"}}}}</pre></section></section>`;}
+  function developers(){
+    const selectedTool=developerTools.find(tool=>tool.name===developerToolName)??developerTools[0];
+    const options=developerTools.length
+      ?developerTools.map(tool=>`<option value="${esc(tool.name)}"${tool.name===selectedTool?.name?' selected':''}>${esc(tool.name)}</option>`).join('')
+      :'<option value="" disabled selected>Capabilities unavailable</option>';
+    const schema=selectedTool?.inputSchema??{type:'object',properties:{}};
+    const reference=apiReferencePage();
+    return `<section class="page">${head('DEVELOPERS','KATA API reference','Explore KATA endpoints, read their input requirements, and send a real research query or tool request.')}
+      <nav class="api-jump" aria-label="Developer tools"><a href="#api-reference">API endpoints</a><a href="#live-tool-console">Tool console</a><a href="#api-op-mcp-post">MCP connection</a></nav>
+      <div class="protocol-cards">
+        <article><span>RESEARCH</span><h2>GET /api/search</h2><p>Search OpenAlex or Crossref for live scholarly works.</p><a href="#api-op-search-get">View inputs ↓</a></article>
+        <article><span>TOOLS</span><h2>POST /api/invoke</h2><p>Call a named KATA tool with schema checked arguments.</p><a href="#live-tool-console">Open console ↓</a></article>
+        <article><span>MCP</span><h2>POST /api/mcp</h2><p>Connect an MCP client using the documented HTTP headers.</p><a href="#api-op-mcp-post">View connection ↓</a></article>
+        <article><span>AGENT SCHEMAS</span><h2>GET /api/agents</h2><p>Get tool definitions for supported agent frameworks.</p><a href="#api-op-agents-get">View endpoint ↓</a></article>
+      </div>
+      ${reference}
+      <section class="section api-console" id="live-tool-console">
+        <div class="section-bar"><div><p class="eyebrow">POST /api/invoke</p><h2>Run a KATA tool</h2></div>${instructionButton('developers','API console')}</div>
+        <p class="api-body-note">Choose a tool, check its required inputs, then send JSON arguments to this server. The console does not send browser library data.</p>
+        <form data-form="developer" class="developer-console">
+          <div class="api-console-fields">
+            <section class="api-console-meta" aria-label="Tool and schema">
+              <label class="api-field">KATA tool<select name="tool" aria-describedby="developer-tool-description" ${developerTools.length?'':'disabled'}>${options}</select></label>
+              <p id="developer-tool-description" class="api-tool-description">${esc(selectedTool?.description||'The tool list could not be loaded.')}</p>
+              <details class="api-schema"><summary>View this tool’s input schema</summary><pre id="developer-tool-schema"><code>${esc(JSON.stringify(schema,null,2))}</code></pre></details>
+            </section>
+            <section class="api-console-input" aria-label="Tool arguments">
+              <label class="api-field api-arguments">Arguments in JSON<textarea name="args" rows="10" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="developer-arguments-help developer-json-status">${esc(developerArgs)}</textarea></label>
+              <p id="developer-arguments-help" class="api-body-note">Enter a JSON object matching the selected tool’s input schema. The server validates it before execution.</p>
+              <p id="developer-json-status" data-developer-json-status role="status" aria-live="polite">JSON is checked as you type. Required fields are listed in the schema.</p>
+            </section>
+          </div>
+          <button class="primary wide" ${developerTools.length?'':'disabled'}>Send request</button>
+        </form>
+        <details class="api-output"><summary>Response · sensitive values masked</summary>
+          <div class="api-response-actions"><button type="button" data-copy-api="developer-response">Copy masked response</button><button type="button" data-toggle-developer-secrets aria-pressed="false">Reveal sensitive values</button></div>
+          <pre><code id="developer-response">${esc(maskSensitiveOutput(developerOutput,showSensitiveOutput))}</code></pre>
+        </details>
+        <p id="api-console-copy-status" role="status" aria-live="polite"></p>
+      </section>
+    </section>`;
+  }
   function activityPage(){const entries=[...state.activity,...(state.workspace.activity??[])].sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,100);return`<section class="page">${head('AUDITABILITY','Activity','Review recent actions, automation runs, and errors in this browser.')}<div class="activity-list">${entries.length?entries.map(e=>`<article class="${e.type==='error'?'bad':''}"><div><span class="pill">${esc(e.source??e.type??'system')}</span><time>${esc(new Date(e.at).toLocaleString())}</time></div><p>${esc(e.message)}</p></article>`).join(''):`<div class="empty"><p>No activity yet.</p></div>`}</div></section>`;}
   function learn(){return`<section class="page docs">${head('OPERATIONS','Learn KATA','Use the instructions in each section to try it in your workspace.')}<article><h2>1. Load real candidates</h2><p>Research queries go to the selected OpenAlex or Crossref connector. Results are normalized and loaded into the browser-owned workspace.</p></article><article><h2>2. Build a safe automation</h2><p>Automations have explicit triggers, filters and allowlisted actions. Every activation requires a preview fingerprint bound to the current rule, candidates and saved-state boundary.</p></article><article><h2>3. Teach a new tool</h2><p>Record Demo A, repeat the same semantic actions on a different work as Demo B, then compile. Equal values remain literals; differing primitive values become JSON-Schema parameters.</p></article><article><h2>4. Connect agents</h2><p>Use browser WebMCP for the live page state, remote MCP for standardized agent clients, /api/invoke for generic HTTPS, or /api/agents for OpenAI/Anthropic tool schemas.</p></article><article><h2>Boundary</h2><p>Browser-local AFTER_SEARCH and WORKSPACE_OPEN triggers execute while KATA is open. Closing the tab stops these browser triggers.</p></article></section>`;}
   function settings(){const count=restorePreview?{works:Object.keys(restorePreview.data.workspace.knownWorks).length,saved:Object.keys(restorePreview.data.workspace.savedWorks).length,automations:restorePreview.data.automations.length,tools:restorePreview.data.programs.length,examples:(restorePreview.data.teachingExamples??[]).length+restorePreview.data.demos.A.length+restorePreview.data.demos.B.length}:null;return`<section class="page">${head('CONTROL PLANE','Settings','Connectivity, local data and recovery controls.')}<div class="settings-grid"><article><span>HTTP API</span><h2>${health?.ok?'Online':'Unavailable'}</h2><button data-health>Recheck</button></article><article><span>WebMCP</span><h2>${webmcp.supported?(webmcp.error?'Error':'Connected'):'Compatibility'}</h2><button data-refresh-webmcp>Re-register</button></article><article><span>Local workspace</span><h2>${Object.keys(state.workspace.savedWorks).length} saved works</h2><button data-export>Export JSON</button><button data-diagnostics>Export diagnostics without titles, queries or notes</button><details><summary>Clear activity</summary><p>This removes activity messages. Execution receipts for duplicate protection stay in the library.</p><button data-clear-history>Confirm clear activity</button></details></article><article><span>Reset</span><h2>Clear browser state</h2><button type="button" data-reset class="danger">Reset KATA</button></article></div><section class="section restore-panel"><h2>Library storage</h2><p>${storageBackend?.mode==='indexeddb'?'IndexedDB is active. Reset removes the current and recovery generations.':'This workspace uses browser local storage.'}</p>${storageBackend?.mode==='indexeddb'?'<button data-export-previous>Export previous generation</button>':storageBackend?.upgrade?'<p>Switch to transactional storage for larger libraries. The original is retained as a recovery generation. Close other editing tabs first.</p><button data-storage-upgrade>Move library to IndexedDB</button>':''}</section><section class="section restore-panel"><h2>Restore workspace backup</h2><p>Choose a JSON export from KATA. The file is checked and summarized before any saved data is replaced. Files over 10 MiB are rejected.</p><label class="restore-file">Workspace backup (.json)<input type="file" accept="application/json,.json" data-workspace-import></label>${restoreError?`<p class="restore-error" role="alert">${esc(restoreError)}</p>`:''}${count?`<div class="restore-preview"><h3>Backup validated</h3><p>${esc(restorePreview.fileName)} · ${count.works} known works · ${count.saved} saved works · ${count.automations} automations · ${count.tools} learned tools · ${count.examples} teaching examples</p><p>Restoring replaces the current workspace, including private notes and activity. Restored automations will be paused. Restored workflows need approval before they can be exposed to a browser client. Only restore trusted files. Export the current workspace first if you need to keep it.</p><button type="button" class="primary" data-restore-confirm>Restore this backup</button> <button type="button" data-restore-cancel>Cancel</button></div>`:''}</section>${resetConfirmation?`<div class="callout warn" role="alert"><b>Delete this browser’s saved KATA workspace?</b><span>This removes KATA workspace data saved in this browser. ${readUnavailable?'Reload with storage access to review or export the saved workspace before deleting it.':'Export JSON first if you want to keep a copy.'}</span>${resetConfirmation==='failed'?`<span>${human('WORKSPACE_RESET_FAILED')}</span>`:''}<div><button type="button" data-reset-cancel>Keep workspace</button> <button type="button" data-reset-confirm class="danger">Delete saved workspace</button></div></div>`:''}</section>`;}
@@ -456,7 +514,7 @@ export function createApp(root,{storageBackend}={}){
   function shell(content){return`<div class="shell">${nav()}<main class="stage">${recoveryNotice()}${state.recording?`<div class="global-record"><span>${state.recordingPaused?'PAUSED':'REC'} Demo ${state.recording}</span><button data-stop-recording>Stop</button></div>`:''}${content}</main></div>`;}
   function render(){
     if(workspaceTransaction||disposed)return;
-    renderContent();syncResearchControls();
+    renderContent();syncResearchControls();if(route==='/developers'&&!apiReferenceStarted)void loadApiReference();
   }
   function updateStatus(){
     if(route==='/')return;
@@ -474,6 +532,37 @@ export function createApp(root,{storageBackend}={}){
   function renderContent(){if(disposed)return;const page=route==='/'?landing():route==='/dashboard'?dashboard():route==='/research'?research():route==='/automations'?automations():route==='/teach'?teach():route==='/tools'?tools():route==='/developers'?developers():route==='/activity'?activityPage():route==='/learn'?learn():route==='/settings'?settings():notFound();root.innerHTML=route==='/'?`${recoveryNotice()}${page}`:shell(page);}
   function automationFromForm(form){const d=new FormData(form),actions=[{kind:'SAVE_WORK'}];if(d.get('priority')!=='none')actions.push({kind:'SET_PRIORITY',value:String(d.get('priority'))});const tag=String(d.get('tag')??'').trim();if(tag)actions.push({kind:'ADD_TAG',value:tag});return{name:String(d.get('name')),trigger:String(d.get('trigger')),filters:{minYear:d.get('minYear')?Number(d.get('minYear')):null,minCitations:d.get('minCitations')?Number(d.get('minCitations')):null,onlyUnsaved:d.get('onlyUnsaved')==='on'},actions,maxItemsPerRun:Number(d.get('maxItems')||5),enabled:true};}
   root.addEventListener('click',async event=>{const el=event.target.closest?.('a,button,[data-command]');if(!el)return;try{
+    if(el.hasAttribute('data-copy-api')){
+      const id=el.dataset.copyApi,block=root.querySelector('#'+CSS.escape(id));
+      const status=el.closest('.api-example')?.querySelector('.api-example-status')??el.closest('.api-search-response')?.querySelector('[data-api-search-copy-status]')??root.querySelector('#api-console-copy-status');
+      const isResponse=id==='developer-response'||id==='api-search-json';
+      const value=id==='developer-response'?maskSensitiveOutput(developerOutput,false):id==='api-search-json'?maskSensitiveOutput(apiSearchOutput,false):(block?.textContent??'');
+      try{if(!block||!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(value);if(status)status.textContent=isResponse?'Copied masked response.':'Copied request example.';}
+      catch{if(status)status.textContent='Clipboard access is unavailable. Select the displayed request or response to copy it.';}
+      return;
+    }
+    if(el.hasAttribute('data-toggle-api-search-secrets')){
+      showApiSearchSecrets=!showApiSearchSecrets;
+      const block=root.querySelector('#api-search-json');
+      if(block)block.textContent=maskSensitiveOutput(apiSearchOutput,showApiSearchSecrets);
+      el.textContent=showApiSearchSecrets?'Mask sensitive values':'Reveal sensitive values';
+      el.setAttribute('aria-pressed',String(showApiSearchSecrets));return;
+    }
+    if(el.hasAttribute('data-toggle-developer-secrets')){
+      showSensitiveOutput=!showSensitiveOutput;
+      const block=root.querySelector('#developer-response');
+      if(block)block.textContent=maskSensitiveOutput(developerOutput,showSensitiveOutput);
+      el.textContent=showSensitiveOutput?'Mask sensitive values':'Reveal sensitive values';
+      el.setAttribute('aria-pressed',String(showSensitiveOutput));return;
+    }
+    if(el.hasAttribute('data-toggle-mcp-token')){
+      const field=root.querySelector('#api-mcp-token');
+      if(field){field.type=field.type==='password'?'text':'password';el.textContent=field.type==='password'?'Show input':'Mask input';el.setAttribute('aria-pressed',String(field.type==='text'));}
+      return;
+    }
+    if(el.hasAttribute('data-retry-api-reference')){
+      apiReferenceStarted=false;apiReference=null;apiReferenceError=null;void loadApiReference();return;
+    }
     if(workspaceTransaction&&!el.hasAttribute?.('data-kata-cancel')){event.preventDefault?.();return;}
     if(el.matches('a[data-nav]')){event.preventDefault();navigate(el.getAttribute('href'));return;}if(el.dataset.go){navigate(el.dataset.go);return;}if(el.dataset.command){await apply({kind:el.dataset.command,args:{workId:el.dataset.work,...(el.dataset.command==='SET_PRIORITY'?{priority:el.dataset.value}:{})}});return;}
     if(el.hasAttribute?.('data-next-research')){
@@ -558,7 +647,21 @@ export function createApp(root,{storageBackend}={}){
       }finally{workspaceTransaction=false;render();}
       searchDraft=null;researchError=null;automationDraft=null;automationPreview=null;resetConfirmation=null;await registry.refresh();render();queueMicrotask(()=>root.querySelector('[data-reset]')?.focus());return;}
   }catch(error){activity(human(error.message,error.details),'human','error',{code:error.message});render();}});
-  root.addEventListener('change',async event=>{const el=event.target;try{
+  root.addEventListener('change',async event=>{const el=event.target;
+    if(el.matches('form[data-form="developer"] select[name="tool"]')){
+      developerToolName=el.value;
+      const selected=developerTools.find(tool=>tool.name===developerToolName);
+      const schema=root.querySelector('#developer-tool-schema'),description=root.querySelector('#developer-tool-description');
+      if(schema)schema.textContent=JSON.stringify(selected?.inputSchema??{},null,2);
+      if(description)description.textContent=selected?.description??'Input schema unavailable.';
+      showSensitiveOutput=false;
+      const response=root.querySelector('#developer-response'),reveal=root.querySelector('[data-toggle-developer-secrets]');
+      if(response)response.textContent=maskSensitiveOutput(developerOutput,false);
+      if(reveal){reveal.textContent='Reveal sensitive values';reveal.setAttribute('aria-pressed','false');}
+      return;
+    }
+    if(el.matches('#api-mcp-reveal-example')){refreshMcpExample(root);return;}
+    try{
     if(el.matches('[data-workspace-import]')){
       const token=++importAttempt,file=el.files?.[0];
       restorePreview=null;restoreError=null;restoreBase=JSON.stringify(state);
@@ -576,10 +679,45 @@ export function createApp(root,{storageBackend}={}){
     }
     if(el.matches('[data-priority]'))await apply({kind:'SET_PRIORITY',args:{workId:el.dataset.priority,priority:el.value}});else if(el.matches('[data-note]'))await apply({kind:'SET_NOTE',args:{workId:el.dataset.note,note:el.value}});}catch(error){activity(human(error.message),'human','error');render();}});
   root.addEventListener('input',event=>{
-    if(event.target.form?.dataset.form==='search')searchDraft=readSearchForm(event.target.form);
-    if(event.target.closest?.('form[data-form="automation"]')){automationDraft=null;automationPreview=null;root.querySelector('.preview-panel')?.remove();}});
+    const target=event.target;
+    if(target.form?.dataset.form==='search')searchDraft=readSearchForm(target.form);
+    if(target.form?.dataset.form==='developer'&&target.name==='args'){
+      developerArgs=target.value;
+      const status=root.querySelector('[data-developer-json-status]');
+      try{
+        const parsed=JSON.parse(developerArgs);
+        if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error();
+        target.setAttribute('aria-invalid','false');
+        if(status){status.textContent='Valid JSON object. The selected tool schema is checked by the server before execution.';status.dataset.invalid='false';}
+      }catch{
+        target.setAttribute('aria-invalid','true');
+        if(status){status.textContent='Enter a valid JSON object before sending this request.';status.dataset.invalid='true';}
+      }
+    }
+    if(target.id==='api-mcp-token')refreshMcpExample(root);
+    if(target.closest?.('form[data-form="automation"]')){automationDraft=null;automationPreview=null;root.querySelector('.preview-panel')?.remove();}});
   root.addEventListener('submit',async event=>{const form=event.target;if(!(form instanceof HTMLFormElement)||!form.dataset.form)return;event.preventDefault();try{
     if(workspaceTransaction)return;
+    if(form.dataset.form==='api-search'){
+      const status=form.querySelector('[data-api-search-status]'),response=form.closest('.api-try')?.querySelector('[data-api-search-response]'),code=root.querySelector('#api-search-json'),submit=form.querySelector('button[type="submit"]');
+      const params=new URLSearchParams();
+      for(const [key,value] of new FormData(form).entries())if(String(value).trim())params.append(key,String(value));
+      apiSearchOutput='';showApiSearchSecrets=false;
+      const revealButton=form.closest('.api-try')?.querySelector('[data-toggle-api-search-secrets]');
+      if(revealButton){revealButton.textContent='Reveal sensitive values';revealButton.setAttribute('aria-pressed','false');}
+      if(code)code.textContent='';
+      if(response)response.hidden=true;
+      if(status)status.textContent='Sending GET request…';if(submit)submit.disabled=true;
+      try{
+        const data=await request('/api/search?'+params.toString());
+        apiSearchOutput=JSON.stringify(data,null,2);
+        if(code)code.textContent=maskSensitiveOutput(apiSearchOutput,false);
+        if(response)response.hidden=false;
+        if(status)status.textContent='HTTP 200 · '+(Array.isArray(data.works)?data.works.length:0)+' results. No papers were saved.';
+      }catch(error){if(status)status.textContent=human(error.message,error.details);}
+      finally{if(submit)submit.disabled=false;}
+      return;
+    }
     if(form.dataset.form==='search'){
       researchError=null;
       searchDraft=readSearchForm(form);
@@ -605,9 +743,9 @@ export function createApp(root,{storageBackend}={}){
       const data=await request('/api/compile',{method:'POST',body:{name,demos}});
       if(prior!==JSON.stringify(state.demos)||workspaceTransaction||state.recording)throw Error('STALE_PREVIEW');
       if(state.programs.some(p=>p.name===data.program.name))throw new Error('DUPLICATE_TOOL_NAME');state.programs.push(data.program);state.demos={A:[],B:[]};activity(`${data.program.name} compiled and installed.`,'human','tool');persist();await registry.refresh();navigate('/tools');}
-    else if(form.dataset.form==='developer'){const d=new FormData(form);let args;try{args=JSON.parse(String(d.get('args')));}catch{throw new Error('INVALID_JSON');}const data=await request('/api/invoke',{method:'POST',body:{name:String(d.get('tool')),arguments:args}});developerOutput=JSON.stringify(data.result,null,2);render();}
+    else if(form.dataset.form==='developer'){showSensitiveOutput=false;const d=new FormData(form);developerToolName=String(d.get('tool'));developerArgs=String(d.get('args')??'{}');let args;try{args=JSON.parse(developerArgs);}catch{const input=form.querySelector('textarea[name="args"]'),status=form.querySelector('[data-developer-json-status]');input?.setAttribute('aria-invalid','true');if(status){status.textContent='Enter a valid JSON object before sending this request.';status.dataset.invalid='true';}throw new Error('INVALID_JSON');}if(!args||typeof args!=='object'||Array.isArray(args))throw new Error('INVALID_ARGUMENTS');const data=await request('/api/invoke',{method:'POST',body:{name:developerToolName,arguments:args}});developerOutput=JSON.stringify(data.result??null,null,2);render();}
   }catch(error){const message=human(error.message,error.details);if(form.dataset.form==='search')researchError=message;activity(message,'human','error',{code:error.message});developerOutput=JSON.stringify({ok:false,error:error.message,details:error.details??null},null,2);render();}});
   async function refreshHealth(){try{health=await request('/api/health');}catch(error){health={ok:false,error:error.message};}updateStatus();}
-  const pop=()=>{route=location.pathname;render();};window.addEventListener('popstate',pop);render();refreshHealth();refreshDeveloperTools();registry.refresh();queueMicrotask(()=>{if(state.automations.some(a=>a.enabled&&a.trigger==='WORKSPACE_OPEN'))void runTrigger('WORKSPACE_OPEN',Object.values(state.workspace.knownWorks));});
+  const pop=()=>{showSensitiveOutput=false;showApiSearchSecrets=false;route=location.pathname;render();};window.addEventListener('popstate',pop);render();refreshHealth();refreshDeveloperTools();registry.refresh();queueMicrotask(()=>{if(state.automations.some(a=>a.enabled&&a.trigger==='WORKSPACE_OPEN'))void runTrigger('WORKSPACE_OPEN',Object.values(state.workspace.knownWorks));});
   return{dispose(){disposed=true;window.removeEventListener('popstate',pop);registry.dispose();disposeWorkflowStudio();disposeInstructions();},navigate};
 }
