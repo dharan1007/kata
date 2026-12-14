@@ -6,13 +6,13 @@ test('developer MCP request example is generated from the OpenAPI contract and s
   const app=fs.readFileSync(new URL('../src/app.js',import.meta.url),'utf8');
   const reference=fs.readFileSync(new URL('../src/api-reference.js',import.meta.url),'utf8');
   const build=fs.readFileSync(new URL('../scripts/build.mjs',import.meta.url),'utf8');
-  assert.match(app,/renderApiReference\(apiReference,esc\)/);
-  assert.match(reference,/Accept: application\\/json, text\\/event-stream/);
-  assert.match(reference,/MCP-Protocol-Version: /);
-  assert.match(reference,/io\\.modelcontextprotocol\\/protocolVersion/);
-  assert.match(reference,/id="api-mcp-token" type="password"/);
-  assert.match(reference,/data-mcp-example/);
-  assert.match(build,/src\\/api-reference\\.js/);
+  assert.ok(app.includes('renderApiReference(apiReference,esc)'));
+  assert.ok(reference.includes('Accept: application/json, text/event-stream'));
+  assert.ok(reference.includes('MCP-Protocol-Version: '));
+  assert.ok(reference.includes('io.modelcontextprotocol/protocolVersion'));
+  assert.ok(reference.includes('id="api-mcp-token" type="password"'));
+  assert.ok(reference.includes('data-mcp-example'));
+  assert.ok(build.includes('src/api-reference.js'));
 });
 
 test('README MCP request example includes the required Streamable HTTP Accept contract',()=>{
