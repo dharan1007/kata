@@ -9,7 +9,7 @@ keep_vars = true
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/server.json", "/googleb5f99c9024a083a5.html"]
+run_worker_first = ["/api/*", "/server.json", "/googleb5f99c9024a083a5.html", "/google08be17c89ee2cb1c.html"]
 
 [[d1_databases]]
 binding = "KATA_CITATION_DB"
