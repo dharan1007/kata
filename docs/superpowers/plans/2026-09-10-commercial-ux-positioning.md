@@ -1,5 +1,7 @@
 # KATA Commercial UX, Positioning and Onboarding Implementation Plan
 
+> Archived on 2026-11-12. This historical plan is superseded by [`../../PRODUCTION.md`](../../PRODUCTION.md). KATA is free-only; do not implement the paid control-plane path from this document as a current product feature.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Reposition KATA as an agent interoperability product and provide a complete self-service commercial UI from signup through first compatibility result, project/CI setup, plan selection and account administration.

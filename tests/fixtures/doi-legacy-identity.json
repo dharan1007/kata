@@ -1,0 +1,791 @@
+{
+  "retrievedAt": "2026-11-18T06:45:05.225Z",
+  "openalex": {
+    "url": "https://api.openalex.org/works?filter=doi%3A10.1002%2F%28sici%291521-3951%28199911%29216%3A1%3C135%3A%3Aaid-pssb135%3E3.0.co%3B2-%23&select=id%2Cdoi%2Ctitle%2Cpublication_year%2Ccited_by_count%2Cauthorships%2Cprimary_location&per-page=1",
+    "results": [
+      {
+        "id": "https://openalex.org/W1981898289",
+        "doi": "https://doi.org/10.1002/(sici)1521-3951(199911)216:1<135::aid-pssb135>3.0.co;2-#",
+        "title": "Effect of Nitrogen-Induced Modification of the Conduction Band Structure on Electron Transport in GaAsN Alloys",
+        "publication_year": 1999,
+        "cited_by_count": 75,
+        "authorships": [
+          {
+            "author_position": "first",
+            "author": {
+              "id": "https://openalex.org/A5052995843",
+              "display_name": "C. Skierbiszewski",
+              "orcid": "https://orcid.org/0000-0002-4718-4607",
+              "observed_orcids": [
+                "https://orcid.org/0000-0002-4718-4607"
+              ]
+            },
+            "institutions": [],
+            "countries": [],
+            "is_corresponding": true,
+            "raw_author_name": "C. Skierbiszewski",
+            "raw_affiliation_strings": [],
+            "raw_orcid": null,
+            "affiliations": []
+          },
+          {
+            "author_position": "middle",
+            "author": {
+              "id": "https://openalex.org/A5044834240",
+              "display_name": "P. Perlin",
+              "orcid": "https://orcid.org/0000-0001-5529-4075",
+              "observed_orcids": [
+                "https://orcid.org/0000-0001-5529-4075"
+              ]
+            },
+            "institutions": [
+              {
+                "id": "https://openalex.org/I4210091332",
+                "display_name": "Institute of High Pressure Physics",
+                "ror": "https://ror.org/00fb7yx07",
+                "country_code": "PL",
+                "type": "facility",
+                "lineage": [
+                  "https://openalex.org/I4210091332",
+                  "https://openalex.org/I99542240"
+                ]
+              }
+            ],
+            "countries": [
+              "PL"
+            ],
+            "is_corresponding": false,
+            "raw_author_name": "P. Perlin",
+            "raw_affiliation_strings": [
+              "High Pressure Research Center “Unipress”, ul. Sokolowska 29, PL‐01‐142 Warszawa, Poland"
+            ],
+            "raw_orcid": null,
+            "affiliations": [
+              {
+                "raw_affiliation_string": "High Pressure Research Center “Unipress”, ul. Sokolowska 29, PL‐01‐142 Warszawa, Poland",
+                "institution_ids": [
+                  "https://openalex.org/I4210091332"
+                ]
+              }
+            ]
+          },
+          {
+            "author_position": "middle",
+            "author": {
+              "id": "https://openalex.org/A5002726725",
+              "display_name": "P. Wiśniewski",
+              "orcid": "https://orcid.org/0000-0001-6090-4739",
+              "observed_orcids": [
+                "https://orcid.org/0000-0001-6090-4739"
+              ]
+            },
+            "institutions": [
+              {
+                "id": "https://openalex.org/I4210091332",
+                "display_name": "Institute of High Pressure Physics",
+                "ror": "https://ror.org/00fb7yx07",
+                "country_code": "PL",
+                "type": "facility",
+                "lineage": [
+                  "https://openalex.org/I4210091332",
+                  "https://openalex.org/I99542240"
+                ]
+              }
+            ],
+            "countries": [
+              "PL"
+            ],
+            "is_corresponding": false,
+            "raw_author_name": "P. Wisniewski",
+            "raw_affiliation_strings": [
+              "High Pressure Research Center “Unipress”, ul. Sokolowska 29, PL‐01‐142 Warszawa, Poland"
+            ],
+            "raw_orcid": null,
+            "affiliations": [
+              {
+                "raw_affiliation_string": "High Pressure Research Center “Unipress”, ul. Sokolowska 29, PL‐01‐142 Warszawa, Poland",
+                "institution_ids": [
+                  "https://openalex.org/I4210091332"
+                ]
+              }
+            ]
+          },
+          {
+            "author_position": "middle",
+            "author": {
+              "id": "https://openalex.org/A5039123987",
+              "display_name": "T. Suski",
+              "orcid": "https://orcid.org/0000-0002-5670-0511",
+              "observed_orcids": [
+                "https://orcid.org/0000-0002-5670-0511"
+              ]
+            },
+            "institutions": [
+              {
+                "id": "https://openalex.org/I4210091332",
+                "display_name": "Institute of High Pressure Physics",
+                "ror": "https://ror.org/00fb7yx07",
+                "country_code": "PL",
+                "type": "facility",
+                "lineage": [
+                  "https://openalex.org/I4210091332",
+                  "https://openalex.org/I99542240"
+                ]
+              }
+            ],
+            "countries": [
+              "PL"
+            ],
+            "is_corresponding": false,
+            "raw_author_name": "T. Suski",
+            "raw_affiliation_strings": [
+              "High Pressure Research Center “Unipress”, ul. Sokolowska 29, PL‐01‐142 Warszawa, Poland"
+            ],
+            "raw_orcid": null,
+            "affiliations": [
+              {
+                "raw_affiliation_string": "High Pressure Research Center “Unipress”, ul. Sokolowska 29, PL‐01‐142 Warszawa, Poland",
+                "institution_ids": [
+                  "https://openalex.org/I4210091332"
+                ]
+              }
+            ]
+          },
+          {
+            "author_position": "middle",
+            "author": {
+              "id": "https://openalex.org/A5044549907",
+              "display_name": "W. Walukiewicz",
+              "orcid": "https://orcid.org/0000-0001-9936-5234",
+              "observed_orcids": [
+                "https://orcid.org/0000-0001-9936-5234"
+              ]
+            },
+            "institutions": [
+              {
+                "id": "https://openalex.org/I148283060",
+                "display_name": "Lawrence Berkeley National Laboratory",
+                "ror": "https://ror.org/02jbv0t02",
+                "country_code": "US",
+                "type": "facility",
+                "lineage": [
+                  "https://openalex.org/I1330989302",
+                  "https://openalex.org/I148283060",
+                  "https://openalex.org/I39565521"
+                ]
+              },
+              {
+                "id": "https://openalex.org/I95457486",
+                "display_name": "University of California, Berkeley",
+                "ror": "https://ror.org/01an7q238",
+                "country_code": "US",
+                "type": "education",
+                "lineage": [
+                  "https://openalex.org/I95457486"
+                ]
+              }
+            ],
+            "countries": [
+              "US"
+            ],
+            "is_corresponding": false,
+            "raw_author_name": "W. Walukiewicz",
+            "raw_affiliation_strings": [
+              "Materials Sciences Division, Lawrence Berkeley National Laboratory, and Department of Materials Sciences and Mineral Engineering, University of California, Berkeley, California 94720, USA"
+            ],
+            "raw_orcid": null,
+            "affiliations": [
+              {
+                "raw_affiliation_string": "Materials Sciences Division, Lawrence Berkeley National Laboratory, and Department of Materials Sciences and Mineral Engineering, University of California, Berkeley, California 94720, USA",
+                "institution_ids": [
+                  "https://openalex.org/I148283060",
+                  "https://openalex.org/I95457486"
+                ]
+              }
+            ]
+          },
+          {
+            "author_position": "middle",
+            "author": {
+              "id": null,
+              "display_name": "W. Shan",
+              "orcid": null,
+              "observed_orcids": []
+            },
+            "institutions": [
+              {
+                "id": "https://openalex.org/I148283060",
+                "display_name": "Lawrence Berkeley National Laboratory",
+                "ror": "https://ror.org/02jbv0t02",
+                "country_code": "US",
+                "type": "facility",
+                "lineage": [
+                  "https://openalex.org/I1330989302",
+                  "https://openalex.org/I148283060",
+                  "https://openalex.org/I39565521"
+                ]
+              },
+              {
+                "id": "https://openalex.org/I95457486",
+                "display_name": "University of California, Berkeley",
+                "ror": "https://ror.org/01an7q238",
+                "country_code": "US",
+                "type": "education",
+                "lineage": [
+                  "https://openalex.org/I95457486"
+                ]
+              }
+            ],
+            "countries": [
+              "US"
+            ],
+            "is_corresponding": false,
+            "raw_author_name": "W. Shan",
+            "raw_affiliation_strings": [
+              "Materials Sciences Division, Lawrence Berkeley National Laboratory, and Department of Materials Sciences and Mineral Engineering, University of California, Berkeley, California 94720, USA"
+            ],
+            "raw_orcid": null,
+            "affiliations": [
+              {
+                "raw_affiliation_string": "Materials Sciences Division, Lawrence Berkeley National Laboratory, and Department of Materials Sciences and Mineral Engineering, University of California, Berkeley, California 94720, USA",
+                "institution_ids": [
+                  "https://openalex.org/I148283060",
+                  "https://openalex.org/I95457486"
+                ]
+              }
+            ]
+          },
+          {
+            "author_position": "middle",
+            "author": {
+              "id": "https://openalex.org/A5070081966",
+              "display_name": "Joel W. Ager",
+              "orcid": "https://orcid.org/0000-0001-9334-9751",
+              "observed_orcids": [
+                "https://orcid.org/0000-0001-9334-9751"
+              ]
+            },
+            "institutions": [
+              {
+                "id": "https://openalex.org/I148283060",
+                "display_name": "Lawrence Berkeley National Laboratory",
+                "ror": "https://ror.org/02jbv0t02",
+                "country_code": "US",
+                "type": "facility",
+                "lineage": [
+                  "https://openalex.org/I1330989302",
+                  "https://openalex.org/I148283060",
+                  "https://openalex.org/I39565521"
+                ]
+              },
+              {
+                "id": "https://openalex.org/I95457486",
+                "display_name": "University of California, Berkeley",
+                "ror": "https://ror.org/01an7q238",
+                "country_code": "US",
+                "type": "education",
+                "lineage": [
+                  "https://openalex.org/I95457486"
+                ]
+              }
+            ],
+            "countries": [
+              "US"
+            ],
+            "is_corresponding": false,
+            "raw_author_name": "J.W. Ager",
+            "raw_affiliation_strings": [
+              "Materials Sciences Division, Lawrence Berkeley National Laboratory, and Department of Materials Sciences and Mineral Engineering, University of California, Berkeley, California 94720, USA"
+            ],
+            "raw_orcid": null,
+            "affiliations": [
+              {
+                "raw_affiliation_string": "Materials Sciences Division, Lawrence Berkeley National Laboratory, and Department of Materials Sciences and Mineral Engineering, University of California, Berkeley, California 94720, USA",
+                "institution_ids": [
+                  "https://openalex.org/I148283060",
+                  "https://openalex.org/I95457486"
+                ]
+              }
+            ]
+          },
+          {
+            "author_position": "middle",
+            "author": {
+              "id": "https://openalex.org/A5107844185",
+              "display_name": "E. E. Häller",
+              "orcid": null,
+              "observed_orcids": []
+            },
+            "institutions": [
+              {
+                "id": "https://openalex.org/I148283060",
+                "display_name": "Lawrence Berkeley National Laboratory",
+                "ror": "https://ror.org/02jbv0t02",
+                "country_code": "US",
+                "type": "facility",
+                "lineage": [
+                  "https://openalex.org/I1330989302",
+                  "https://openalex.org/I148283060",
+                  "https://openalex.org/I39565521"
+                ]
+              },
+              {
+                "id": "https://openalex.org/I95457486",
+                "display_name": "University of California, Berkeley",
+                "ror": "https://ror.org/01an7q238",
+                "country_code": "US",
+                "type": "education",
+                "lineage": [
+                  "https://openalex.org/I95457486"
+                ]
+              }
+            ],
+            "countries": [
+              "US"
+            ],
+            "is_corresponding": false,
+            "raw_author_name": "E.E. Haller",
+            "raw_affiliation_strings": [
+              "Materials Sciences Division, Lawrence Berkeley National Laboratory, and Department of Materials Sciences and Mineral Engineering, University of California, Berkeley, California 94720, USA"
+            ],
+            "raw_orcid": null,
+            "affiliations": [
+              {
+                "raw_affiliation_string": "Materials Sciences Division, Lawrence Berkeley National Laboratory, and Department of Materials Sciences and Mineral Engineering, University of California, Berkeley, California 94720, USA",
+                "institution_ids": [
+                  "https://openalex.org/I148283060",
+                  "https://openalex.org/I95457486"
+                ]
+              }
+            ]
+          },
+          {
+            "author_position": "middle",
+            "author": {
+              "id": "https://openalex.org/A5001249709",
+              "display_name": "John F. Geisz",
+              "orcid": "https://orcid.org/0000-0003-4818-653X",
+              "observed_orcids": [
+                "https://orcid.org/0000-0003-4818-653X"
+              ]
+            },
+            "institutions": [
+              {
+                "id": "https://openalex.org/I1297288678",
+                "display_name": "National Laboratory of the Rockies",
+                "ror": "https://ror.org/036266993",
+                "country_code": "US",
+                "type": "facility",
+                "lineage": [
+                  "https://openalex.org/I1297288678",
+                  "https://openalex.org/I1330989302",
+                  "https://openalex.org/I2800842121"
+                ]
+              }
+            ],
+            "countries": [
+              "US"
+            ],
+            "is_corresponding": false,
+            "raw_author_name": "J.F. Geisz",
+            "raw_affiliation_strings": [
+              "National Renewable Energy Laboratory, Golden, Colorado 80401, USA"
+            ],
+            "raw_orcid": null,
+            "affiliations": [
+              {
+                "raw_affiliation_string": "National Renewable Energy Laboratory, Golden, Colorado 80401, USA",
+                "institution_ids": [
+                  "https://openalex.org/I1297288678"
+                ]
+              }
+            ]
+          },
+          {
+            "author_position": "middle",
+            "author": {
+              "id": "https://openalex.org/A5108373002",
+              "display_name": "D. J. Friedman",
+              "orcid": "https://orcid.org/0000-0002-3967-8746",
+              "observed_orcids": [
+                "https://orcid.org/0000-0002-3967-8746"
+              ]
+            },
+            "institutions": [
+              {
+                "id": "https://openalex.org/I1297288678",
+                "display_name": "National Laboratory of the Rockies",
+                "ror": "https://ror.org/036266993",
+                "country_code": "US",
+                "type": "facility",
+                "lineage": [
+                  "https://openalex.org/I1297288678",
+                  "https://openalex.org/I1330989302",
+                  "https://openalex.org/I2800842121"
+                ]
+              }
+            ],
+            "countries": [
+              "US"
+            ],
+            "is_corresponding": false,
+            "raw_author_name": "D.J. Friedman",
+            "raw_affiliation_strings": [
+              "National Renewable Energy Laboratory, Golden, Colorado 80401, USA"
+            ],
+            "raw_orcid": null,
+            "affiliations": [
+              {
+                "raw_affiliation_string": "National Renewable Energy Laboratory, Golden, Colorado 80401, USA",
+                "institution_ids": [
+                  "https://openalex.org/I1297288678"
+                ]
+              }
+            ]
+          },
+          {
+            "author_position": "middle",
+            "author": {
+              "id": "https://openalex.org/A5113849709",
+              "display_name": "Jerry M. Olson",
+              "orcid": null,
+              "observed_orcids": []
+            },
+            "institutions": [
+              {
+                "id": "https://openalex.org/I1297288678",
+                "display_name": "National Laboratory of the Rockies",
+                "ror": "https://ror.org/036266993",
+                "country_code": "US",
+                "type": "facility",
+                "lineage": [
+                  "https://openalex.org/I1297288678",
+                  "https://openalex.org/I1330989302",
+                  "https://openalex.org/I2800842121"
+                ]
+              }
+            ],
+            "countries": [
+              "US"
+            ],
+            "is_corresponding": false,
+            "raw_author_name": "J.M. Olson",
+            "raw_affiliation_strings": [
+              "National Renewable Energy Laboratory, Golden, Colorado 80401, USA"
+            ],
+            "raw_orcid": null,
+            "affiliations": [
+              {
+                "raw_affiliation_string": "National Renewable Energy Laboratory, Golden, Colorado 80401, USA",
+                "institution_ids": [
+                  "https://openalex.org/I1297288678"
+                ]
+              }
+            ]
+          },
+          {
+            "author_position": "last",
+            "author": {
+              "id": "https://openalex.org/A5065574271",
+              "display_name": "Sarah Kurtz",
+              "orcid": "https://orcid.org/0000-0002-0638-9200",
+              "observed_orcids": [
+                "https://orcid.org/0000-0002-0638-9200"
+              ]
+            },
+            "institutions": [
+              {
+                "id": "https://openalex.org/I1297288678",
+                "display_name": "National Laboratory of the Rockies",
+                "ror": "https://ror.org/036266993",
+                "country_code": "US",
+                "type": "facility",
+                "lineage": [
+                  "https://openalex.org/I1297288678",
+                  "https://openalex.org/I1330989302",
+                  "https://openalex.org/I2800842121"
+                ]
+              }
+            ],
+            "countries": [
+              "US"
+            ],
+            "is_corresponding": false,
+            "raw_author_name": "S.R. Kurtz",
+            "raw_affiliation_strings": [
+              "National Renewable Energy Laboratory, Golden, Colorado 80401, USA"
+            ],
+            "raw_orcid": null,
+            "affiliations": [
+              {
+                "raw_affiliation_string": "National Renewable Energy Laboratory, Golden, Colorado 80401, USA",
+                "institution_ids": [
+                  "https://openalex.org/I1297288678"
+                ]
+              }
+            ]
+          }
+        ],
+        "primary_location": {
+          "id": "doi:10.1002/(sici)1521-3951(199911)216:1<135::aid-pssb135>3.0.co;2-#",
+          "doi": "https://doi.org/10.1002/(sici)1521-3951(199911)216:1<135::aid-pssb135>3.0.co;2-#",
+          "is_oa": false,
+          "landing_page_url": "https://doi.org/10.1002/(sici)1521-3951(199911)216:1<135::aid-pssb135>3.0.co;2-#",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S71689831",
+            "display_name": "physica status solidi (b)",
+            "issn_l": "0370-1972",
+            "issn": [
+              "0370-1972",
+              "1521-3951"
+            ],
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": true,
+            "listed_in": [
+              "cwts-core",
+              "dongbi-d",
+              "jufo-1",
+              "poland-70",
+              "russia-white-list-2"
+            ],
+            "host_organization": "https://openalex.org/P4310320595",
+            "host_organization_name": "Wiley",
+            "host_organization_lineage": [
+              "https://openalex.org/P4310320595"
+            ],
+            "host_organization_lineage_names": [
+              "Wiley"
+            ],
+            "type": "journal"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "publishedVersion",
+          "is_accepted": true,
+          "is_published": true,
+          "raw_source_name": "physica status solidi (b)",
+          "raw_type": "journal-article"
+        }
+      }
+    ]
+  },
+  "crossref": {
+    "url": "https://api.crossref.org/v1/works/10.1002/(sici)1521-3951(199911)216%3A1%3C135%3A%3Aaid-pssb135%3E3.0.co%3B2-%23",
+    "message": {
+      "DOI": "10.1002/(sici)1521-3951(199911)216:1<135::aid-pssb135>3.0.co;2-#",
+      "title": [
+        "Effect of Nitrogen‐Induced Modification of the Conduction Band Structure on Electron Transport in GaAsN Alloys"
+      ],
+      "author": [
+        {
+          "given": "C.",
+          "family": "Skierbiszewski",
+          "sequence": "first",
+          "affiliation": [],
+          "role": [
+            {
+              "role": "author",
+              "vocabulary": "crossref"
+            }
+          ]
+        },
+        {
+          "given": "P.",
+          "family": "Perlin",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "High Pressure Research Center “Unipress”, ul. Sokolowska 29, PL‐01‐142 Warszawa, Poland"
+            }
+          ],
+          "role": [
+            {
+              "role": "author",
+              "vocabulary": "crossref"
+            }
+          ]
+        },
+        {
+          "given": "P.",
+          "family": "Wisniewski",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "High Pressure Research Center “Unipress”, ul. Sokolowska 29, PL‐01‐142 Warszawa, Poland"
+            }
+          ],
+          "role": [
+            {
+              "role": "author",
+              "vocabulary": "crossref"
+            }
+          ]
+        },
+        {
+          "given": "T.",
+          "family": "Suski",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "High Pressure Research Center “Unipress”, ul. Sokolowska 29, PL‐01‐142 Warszawa, Poland"
+            }
+          ],
+          "role": [
+            {
+              "role": "author",
+              "vocabulary": "crossref"
+            }
+          ]
+        },
+        {
+          "given": "W.",
+          "family": "Walukiewicz",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Materials Sciences Division, Lawrence Berkeley National Laboratory, and Department of Materials Sciences and Mineral Engineering, University of California, Berkeley, California 94720, USA"
+            }
+          ],
+          "role": [
+            {
+              "role": "author",
+              "vocabulary": "crossref"
+            }
+          ]
+        },
+        {
+          "given": "W.",
+          "family": "Shan",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Materials Sciences Division, Lawrence Berkeley National Laboratory, and Department of Materials Sciences and Mineral Engineering, University of California, Berkeley, California 94720, USA"
+            }
+          ],
+          "role": [
+            {
+              "role": "author",
+              "vocabulary": "crossref"
+            }
+          ]
+        },
+        {
+          "given": "J.W.",
+          "family": "Ager",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Materials Sciences Division, Lawrence Berkeley National Laboratory, and Department of Materials Sciences and Mineral Engineering, University of California, Berkeley, California 94720, USA"
+            }
+          ],
+          "role": [
+            {
+              "role": "author",
+              "vocabulary": "crossref"
+            }
+          ]
+        },
+        {
+          "given": "E.E.",
+          "family": "Haller",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Materials Sciences Division, Lawrence Berkeley National Laboratory, and Department of Materials Sciences and Mineral Engineering, University of California, Berkeley, California 94720, USA"
+            }
+          ],
+          "role": [
+            {
+              "role": "author",
+              "vocabulary": "crossref"
+            }
+          ]
+        },
+        {
+          "given": "J.F.",
+          "family": "Geisz",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "National Renewable Energy Laboratory, Golden, Colorado 80401, USA"
+            }
+          ],
+          "role": [
+            {
+              "role": "author",
+              "vocabulary": "crossref"
+            }
+          ]
+        },
+        {
+          "given": "D.J.",
+          "family": "Friedman",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "National Renewable Energy Laboratory, Golden, Colorado 80401, USA"
+            }
+          ],
+          "role": [
+            {
+              "role": "author",
+              "vocabulary": "crossref"
+            }
+          ]
+        },
+        {
+          "given": "J.M.",
+          "family": "Olson",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "National Renewable Energy Laboratory, Golden, Colorado 80401, USA"
+            }
+          ],
+          "role": [
+            {
+              "role": "author",
+              "vocabulary": "crossref"
+            }
+          ]
+        },
+        {
+          "given": "S.R.",
+          "family": "Kurtz",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "National Renewable Energy Laboratory, Golden, Colorado 80401, USA"
+            }
+          ],
+          "role": [
+            {
+              "role": "author",
+              "vocabulary": "crossref"
+            }
+          ]
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            1999,
+            11
+          ]
+        ]
+      },
+      "issued": {
+        "date-parts": [
+          [
+            1999,
+            11
+          ]
+        ]
+      },
+      "is-referenced-by-count": 55,
+      "URL": "https://doi.org/10.1002/(sici)1521-3951(199911)216:1<135::aid-pssb135>3.0.co;2-#"
+    }
+  }
+}

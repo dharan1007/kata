@@ -3,8 +3,8 @@
 > Deterministic research automation for humans and agents: live scholarly search, durable browser workspace, reusable workflow programs, HTTPS, remote MCP, browser WebMCP and model-native tool schemas from one canonical engine.
 
 Canonical repository: https://github.com/dharan1007/kata
-Live product: https://kata-webmcp.vercel.app/
-Remote MCP endpoint: https://kata-webmcp.vercel.app/api/mcp
+Live product: the Cloudflare Worker origin configured in PUBLIC_BASE_URL
+Remote MCP endpoint: /api/mcp on that origin
 
 ## Start here
 
@@ -12,9 +12,9 @@ Remote MCP endpoint: https://kata-webmcp.vercel.app/api/mcp
 - Security: https://github.com/dharan1007/kata/blob/main/SECURITY.md
 - Roadmap: https://github.com/dharan1007/kata/blob/main/ROADMAP.md
 - Contributing: https://github.com/dharan1007/kata/blob/main/CONTRIBUTING.md
-- MCP Registry metadata: https://github.com/dharan1007/kata/blob/main/server.json
-- Live capabilities: https://kata-webmcp.vercel.app/api/capabilities
-- Live OpenAPI: https://kata-webmcp.vercel.app/api/openapi
+- MCP Registry metadata: /server.json on the Worker
+- Live capabilities: /api/capabilities on the Worker
+- Live OpenAPI: /api/openapi on the Worker
 
 ## Core facts
 

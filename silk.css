@@ -1,0 +1,275 @@
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: Doto;
+  font-weight: 900;
+  font-display: swap;
+  src: url("/fonts/doto-latin-900-normal.woff2") format("woff2");
+}
+
+:root {
+  --red: #ff4943;
+  --ink: #080808;
+  --paper: #f8f7f4;
+  --hairline: #303030;
+  --serif: "Instrument Serif", "Times New Roman", serif;
+  --matrix: Doto, monospace;
+}
+.silk {
+  min-height: 100vh;
+  background-color: var(--ink);
+  color: var(--paper);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+.silk-wrap { width: min(87.5%, 1520px); margin-inline: auto }
+.silk a { text-decoration: none }
+.silk-skip { position: absolute; left: 1rem; top: -8rem; padding: .8rem; background: #fff; color: #080808; z-index: 10 }
+.silk-skip:focus { top: .6rem }
+.silk :is(#overview,#method):focus { outline: none }
+.silk-nav, .silk footer, .silk-colophon {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.silk-nav { min-height: clamp(78px, 10svh, 104px); border-bottom: 1px solid var(--hairline) }
+.silk-name {
+  font: 900 clamp(31px, 3vw, 46px)/1 var(--matrix);
+  letter-spacing: -.055em;
+  color: white;
+}
+.silk-name::after { content: "."; color: var(--red) }
+.silk nav, .silk-actions, .silk-cta, .silk-stages details > div {
+  display: flex;
+  align-items: center;
+  gap: clamp(22px, 2.6vw, 52px);
+  font-size: .91rem;
+  font-weight: 500;
+}
+.silk nav { color: #c8c7c4 }
+.silk-actions { gap: 12px }
+.silk-open, .silk-start, .silk-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.silk-open {
+  background: var(--paper);
+  color: #111;
+  border-radius: 28px;
+  padding: 0 20px;
+  font-weight: 600;
+  white-space: pre;
+}
+.silk-open b, .silk-start b, .silk-more b, .silk-stages a b {
+  margin-left: .75em;
+  font: 400 1.3em/1 Arial, sans-serif;
+  transition: transform .22s ease;
+}
+.silk-intro {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 55% 45%;
+  align-items: center;
+  min-height: clamp(590px, 78svh, 950px);
+  padding-block: clamp(58px, 6.6vw, 120px);
+}
+.silk-label, .silk-stages summary span {
+  font: 900 15px/1.25 var(--matrix);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin: 0;
+}
+.silk-label { display: flex; align-items: center; gap: 13px }
+.silk-label::before { content: ""; inline-size: 30px; block-size: 1px; background: currentColor }
+.silk h1, .silk h2 {
+  font: 400 clamp(68px, 9.2vw, 162px)/.95 var(--serif);
+  letter-spacing: -.042em;
+  margin: .22em 0 .26em -.025em;
+}
+.silk h1 em, .silk h2 em { color: var(--red); font-weight: 400; letter-spacing: -.03em }
+.silk-lede {
+  color: #bdbdbd;
+  margin: 0;
+  max-width: min(95%, 30em);
+  font-size: clamp(1rem, 1.33vw, 1.32rem);
+  line-height: 1.58;
+  letter-spacing: -.012em;
+  text-wrap: pretty;
+}
+.silk-cta { margin-top: clamp(28px, 3vw, 50px); font-size: 1rem }
+.silk-start {
+  padding: 0 26px;
+  min-height: 54px;
+  color: #090909;
+  background: var(--red);
+  border-radius: 32px;
+  font-weight: 600;
+}
+.silk-start b { margin-left: 1.5em }
+.silk-more { color: #e9e8e6 }
+.silk-more b { color: var(--red); font-size: 1.25em }
+
+/* Oversized live type. A single specular sweep settles after the page opens. */
+.silk-type {
+  position: relative;
+  width: 96%;
+  justify-self: end;
+  aspect-ratio: 1 / 1.04;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  user-select: none;
+  pointer-events: none;
+  container-type: inline-size;
+  overflow: clip;
+  overflow-clip-margin: 0.6em;
+}
+.silk-initial {
+  display: block;
+  font: italic 400 min(44vw, 770px)/.95 var(--serif);
+  font-size: 121cqi;
+  letter-spacing: -.06em;
+  padding: 0 .22em .15em;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-56%, -41.4%) skewX(-5deg);
+  color: #dadada;
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .silk-initial {
+    background:
+      linear-gradient(113deg, transparent 32%, #fff0 40%, #ffffff91 49%, #fff0 55%, transparent 66%) 5% 50% / 280% 100%,
+      linear-gradient(155deg, #0a0a0a 12%, #757575 21%, #fff 27%, #c3c3c4 31%, #39393b 38%, #0f0e0e 41%, #767476 44%, #f8f7f7 47%, #e4e4e4 49%, #888 57%, #323133 62%, #181717 66%, #9c3b37 70%, #ff5a51 71%, #ded6d5 72%, #fff 75%, #454445 81%, #151515 92%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: .6px #ffffff65;
+    animation: silk-glint 3.8s cubic-bezier(.32,.02,.19,1) both;
+  }
+}
+@keyframes silk-glint {
+  from { background-position: 100% 50%, 50% 50% }
+  to { background-position: 5% 50%, 50% 50% }
+}
+.silk-reg { position: absolute; font: 200 18px/1 monospace; color: #858585 }
+.silk-reg:nth-child(1) { top: 0; left: 0 }
+.silk-reg:nth-child(2) { top: 0; right: 0 }
+.silk-reg:nth-child(4) { bottom: 0; left: 0 }
+.silk-reg:nth-child(5) { bottom: 0; right: 0 }
+.silk-colophon {
+  border-block: 1px solid var(--hairline);
+  color: #aaa;
+  font-size: .88rem;
+  padding-block: 1.45rem;
+}
+.silk-colophon p { display: flex; gap: 1.25rem; align-items: center; margin: 0 }
+.silk-colophon strong { color: #ddd; font-size: 1.17rem; letter-spacing: -.035em }
+.silk-colophon i { font-style: normal; color: var(--red) }
+.silk-method {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 7%;
+  padding-block: clamp(74px, 9vw, 170px);
+}
+.silk-method h2 { font-size: clamp(56px, 6.5vw, 115px); margin-block: .32em .45em }
+.silk-stages details { padding-block: 1.65rem; border-top: 1px solid var(--hairline) }
+.silk-stages details:last-child { border-bottom: 1px solid var(--hairline) }
+.silk-stages summary {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  gap: 1.25rem;
+  list-style: none;
+  font: 400 clamp(28px, 2.65vw, 46px)/1.15 var(--serif);
+  letter-spacing: -.015em;
+}
+.silk-stages summary::-webkit-details-marker { display: none }
+.silk-stages summary::after { content: "+"; font: 300 24px/1 Arial, sans-serif; margin-left: auto; color: #aaa }
+.silk-stages details[open] summary::after { content: "−"; color: var(--red) }
+.silk-stages p { line-height: 1.65; color: #bdbdbd; max-width: 30em; margin: 1rem 0 1.2rem 2.7rem }
+.silk-stages details > div { margin-left: 2.7rem; flex-wrap: wrap; gap: 1.3rem }
+.silk-stages a { display: flex; align-items: center; min-height: 42px }
+.silk-stages a b { color: var(--red) }
+.silk footer { border-top: 1px solid var(--hairline); padding-block: 36px }
+.silk footer .silk-name { font-size: 30px }
+@media (hover: hover) {
+  .silk nav a:hover, .silk-more:hover, .silk-stages a:hover { color: var(--red) }
+  .silk-start:hover { background: #ff716d }
+  .silk-open:hover { background: #dcdcdc }
+  .silk a:hover b { transform: translate(2px,-2px) }
+  .silk-more:hover b { transform: translateY(3px) }
+}
+@media (max-width: 970px) {
+  .silk-wrap { width: 91% }
+  .silk-nav nav { gap: 16px }
+  .silk-intro { min-height: 550px }
+  .silk-lede { max-width: 98% }
+  .silk-method { grid-template-columns: 36% 1fr; gap: 5% }
+}
+@media (max-width: 820px) {
+  .silk-nav nav { display: none }
+  .silk-colophon p { gap: .7rem }
+}
+@media (max-width: 720px) {
+  .silk-nav { gap: 6px; min-height: 72px }
+  .silk-wrap { width: 89% }
+  .silk-actions { gap: 8px }
+  .silk-intro { padding-block: 54px 38px; min-height: 0; display: block }
+  .silk h1 { font-size: clamp(60px, 16.6vw, 108px); margin-block: .35em .36em }
+  .silk-cta { gap: 1.65rem; font-size: .95rem; flex-wrap: wrap; row-gap: .5rem }
+  .silk-start { min-height: 50px; padding-inline: 21px }
+  .silk-start b { margin-left: 1em }
+  .silk-lede { max-width: 29em }
+  .silk-label { font-size: 14px }
+  .silk-type { margin: 46px auto 0; width: 100%; aspect-ratio: 1.35; max-width: 435px }
+  .silk-initial { font-size: 85vw; font-size: 94cqi }
+  .silk-colophon { flex-direction: column; gap: .65rem; align-items: start }
+  .silk-colophon strong { font-size: 1.04rem }
+  .silk-method { display: block }
+  .silk-stages { margin-top: 38px }
+  .silk-stages summary { gap: 14px }
+  .silk-stages p, .silk-stages details > div { margin-left: 0 }
+  .silk footer { flex-wrap: wrap; gap: 24px }
+}
+@media (max-width: 525px) {
+  .silk-nav .silk-name { font-size: 27px }
+  .silk-open { font-size: .8rem; padding-inline: 13px; min-height: 40px; text-transform: capitalize }
+  .silk-open span { display: none }
+  .silk-open b { margin-left: .5em }
+  .silk-nav .guide-pill { font-size: .8rem; padding-inline: 11px; min-height: 40px }
+}
+@media (max-width: 380px) {
+  .silk-wrap { width: 92% }
+  .silk-actions { gap: 5px }
+  .silk-open { padding-inline: 10px }
+  .silk-nav .guide-pill::before { display: none }
+  .silk-nav .guide-pill { padding-inline: 8px }
+  .silk-cta { font-size: .88rem; gap: 14px }
+  .silk-start { padding-inline: 16px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .silk-initial { animation: none }
+  .silk *, .guide-desk *, .guide-pill { transition: none }
+}
+@media (forced-colors: active) {
+  .silk-initial { background: none; color: CanvasText; -webkit-text-stroke: 0 }
+}

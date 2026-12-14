@@ -37,6 +37,7 @@ test('active-tab API execution is preview-bound, same-origin, and requires a sec
   assert.equal(executed.receipt.method,'POST');
   assert.equal(executed.receipt.status,200);
   assert.equal(executed.receipt.outcome,'completed');
+  assert.equal(executed.receipt.responseContract.status,'valid');
   const executionCall=chrome.calls.find(call=>call.func?.name==='executePageApiRequest');
   assert.ok(executionCall);
   assert.equal(executionCall.world,'MAIN');
@@ -47,6 +48,18 @@ test('active-tab API execution is preview-bound, same-origin, and requires a sec
   assert.equal(request.url,'https://app.test/api/items/a%2Fb');
   assert.equal(request.headers.Authorization,undefined);
   assert.equal(request.headers.Cookie,undefined);
+});
+
+test('completed HTTP execution with a response media contract mismatch is reported as a contract failure',async()=>{
+  const chrome=chromeApi({ok:true,status:200,statusText:'OK',url:'https://app.test/api/items/a%2Fb',contentType:'text/plain',bytes:2,bodyText:'ok',truncated:false,outcome:'completed'});
+  const args={path:{id:'a/b'},body:{name:'Renamed'}};
+  const preview=await worker.previewAuthorizedTabApiExecution(TAB,'updateItem',args,{includeWellKnownCatalog:false},deps(chrome));
+  const result=await worker.executeAuthorizedTabApiExecution(TAB,'updateItem',args,preview.previewFingerprint,{approved:true,includeWellKnownCatalog:false},deps(chrome));
+  assert.equal(result.attempted,true);
+  assert.equal(result.ok,false);
+  assert.equal(result.receipt.outcome,'completed');
+  assert.equal(result.receipt.responseContract.status,'media_mismatch');
+  assert.match(result.error,/response contract/i);
 });
 
 test('execution validates the generated OpenAPI input schema and bounds request bodies before preview binding',async()=>{

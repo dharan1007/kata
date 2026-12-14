@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {inspectBrowserRuntime} from '../src/runtime-probe.js';
 
-const root=path.resolve(new URL('..',import.meta.url).pathname);
+const root=path.resolve(fileURLToPath(new URL('..',import.meta.url)));
 const extensionDir=path.join(root,'extension');
 const manifestPath=path.join(extensionDir,'manifest.json');
 const workerPath=path.join(extensionDir,'service-worker.js');

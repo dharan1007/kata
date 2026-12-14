@@ -1,5 +1,7 @@
 # KATA Monetization-Ready Control Plane — Design
 
+> Archived on 2026-11-12. This historical design is superseded by [`../../PRODUCTION.md`](../../PRODUCTION.md). KATA is free-only; the commercial-control-plane design below is not a current product contract.
+
 ## Status
 
 Approved architectural direction for turning KATA from a strong interoperability/research-engineering project into a commercial product that can onboard, meter, bill, support, and govern customers without weakening KATA's existing protocol and browser-security boundaries.

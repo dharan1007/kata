@@ -1,5 +1,5 @@
 import {method,send,errorResponse} from '../lib/server/http.js';
-import {getPublicPlans} from '../lib/commercial/plans.js';
+import {getPublicPlans} from '../lib/shared/public-plans.js';
 
 export default function handler(req,res){
   if(!method(req,res,['GET']))return;

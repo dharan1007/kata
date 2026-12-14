@@ -1,12 +1,6 @@
-import {method,send,errorResponse} from '../lib/server/http.js';
-import {evaluateCommercialReadiness} from '../lib/commercial/readiness.js';
-import {runtimeReleaseEvidence} from '../lib/commercial/runtime-release.js';
+import {method,send} from '../lib/server/http.js';
 
 export default function handler(req,res){
   if(!method(req,res,['GET']))return;
-  try{
-    const release=runtimeReleaseEvidence(process.env);
-    const readiness=evaluateCommercialReadiness({env:process.env,release});
-    return send(res,200,{ok:true,readiness},{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
-  }catch(error){return errorResponse(res,error);}
+  return send(res,410,{ok:false,error:{code:'ENDPOINT_RETIRED',message:'KATA no longer offers a commercial SaaS control plane. The KATA core is free and open source.'}},{'Cache-Control':'public, max-age=3600','Deprecation':'true','X-Content-Type-Options':'nosniff'});
 }

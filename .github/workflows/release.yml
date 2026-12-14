@@ -1,0 +1,57 @@
+name: KATA Package Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kata-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out the tagged source without a persistent write credential
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      - name: Verify tag matches the package version
+        run: test "${GITHUB_REF_NAME}" = "v$(node -p "require('./package.json').version")"
+
+      - name: Install the locked dependency graph
+        run: npm ci --ignore-scripts
+
+      - name: Run checks, generate the SBOM and install-test the package artifact
+        run: npm run check && npm run sbom && npm run verify:package
+
+      - name: Create the installable package and release evidence
+        run: |
+          mkdir -p artifacts/release
+          cp artifacts/kata.spdx.json artifacts/release/kata.spdx.json
+          cd artifacts/release
+          sha256sum kata-webmcp-*.tgz kata.spdx.json > SHA256SUMS
+
+      - name: Attest the package archive
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: artifacts/release/kata-webmcp-*.tgz
+
+      - name: Create a draft GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" artifacts/release/* --draft --verify-tag --title "KATA ${GITHUB_REF_NAME}" --generate-notes

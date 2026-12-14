@@ -8,6 +8,12 @@ function nestedItemsSchema(depth){
   return schema;
 }
 
+function nestedValue(depth){
+  let value='leaf';
+  for(let i=0;i<depth;i+=1)value={child:value};
+  return value;
+}
+
 test('rejects executable schemas deeper than the shared recursion budget',()=>{
   const schema=nestedItemsSchema(65);
   assert.throws(
@@ -33,6 +39,22 @@ test('bounds aggregate validation work across individually legal combinator bran
   const value=Array.from({length:8000},(_,index)=>index);
   assert.throws(
     ()=>assertSchema(schema,value),
+    error=>error?.message==='INVALID_ARGUMENTS'&&error.details?.some(detail=>detail.includes('validation work budget exceeded'))
+  );
+});
+
+test('bounds recursive work while comparing const and enum values',()=>{
+  for(const schema of [{const:nestedValue(100)},{enum:[nestedValue(100)]}]){
+    assert.throws(
+      ()=>assertSchema(schema,nestedValue(100)),
+      error=>error?.message==='INVALID_ARGUMENTS'&&error.details?.some(detail=>detail.includes('validation work budget exceeded'))
+    );
+  }
+});
+
+test('bounds recursive fingerprint work for uniqueItems values',()=>{
+  assert.throws(
+    ()=>assertSchema({type:'array',uniqueItems:true},[nestedValue(100)]),
     error=>error?.message==='INVALID_ARGUMENTS'&&error.details?.some(detail=>detail.includes('validation work budget exceeded'))
   );
 });

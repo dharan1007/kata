@@ -10,7 +10,7 @@ The source `extension/` directory is not itself the load-unpacked artifact. The 
 
 ## Permission and security model
 
-The extension requests only `activeTab`, `scripting`, and host access to `https://kata-webmcp.vercel.app/*`. It does not request `<all_urls>`, cookies, webRequest, debugger, history, downloads, native messaging, clipboard access, or persistent content scripts.
+The extension limits its diagnosis host permission to the `PUBLIC_BASE_URL` origin supplied at build time. It does not request `<all_urls>`, cookies, webRequest, debugger, history, downloads, native messaging, clipboard access, or persistent content scripts.
 
 Target application access is bound to the explicitly authorized active tab. Remote MCP endpoints must be same-origin HTTPS; loopback HTTP is allowed only for local development. KATA does not bypass authentication, CAPTCHAs, bot defenses, CSP, CORS, Permissions Policy, rate limits, paywalls, or service terms.
 

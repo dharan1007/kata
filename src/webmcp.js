@@ -1,4 +1,6 @@
 import {toolDefinitions} from '../lib/shared/tool-contracts.js';
+import {assertSchema} from '../lib/shared/schema.js';
+import {researchToolOptions} from '../lib/shared/research-filters.js';
 import {inspectBrowserRuntime} from './runtime-probe.js';
 import {discoverBrowserApis} from './api-discovery.js';
 import {compileOpenApiCandidates} from './api-adapter.js';
@@ -80,15 +82,21 @@ function canonicalTools(runtime){
 }
 function browserRuntimeSnapshot(){return inspectBrowserRuntime({document:globalThis.document,window:globalThis.window,navigator:globalThis.navigator,isSecureContext:globalThis.isSecureContext});}
 function browserFetch(){return typeof globalThis.fetch==='function'?globalThis.fetch.bind(globalThis):undefined;}
-async function discoverCurrentDocument(options={},context={}){const probe=browserRuntimeSnapshot();return discoverBrowserApis({declaredApiDescriptions:probe.runtime.declaredApiDescriptions,includeWellKnownCatalog:options.includeWellKnownCatalog!==false,maxDescriptions:options.maxDescriptions??3,signal:context.signal},{origin:probe.runtime.origin,fetch:browserFetch()});}
+async function discoverCurrentDocument(options={},context={}){const probe=browserRuntimeSnapshot();return discoverBrowserApis({declaredApiDescriptions:probe.runtime.declaredApiDescriptions,declaredApiCatalogs:probe.runtime.declaredApiCatalogs,declaredApiCatalogsTruncated:probe.runtime.declaredApiCatalogsTruncated,includeWellKnownCatalog:options.includeWellKnownCatalog!==false,maxDescriptions:options.maxDescriptions??3,signal:context.signal},{origin:probe.runtime.origin,fetch:browserFetch()});}
 function browserTools(runtime){
  const searchSchema=toolDefinitions.find(x=>x.name==='kata_search_research').inputSchema;
  return[
   {name:'kata_browser_inspect_runtime',description:'Inspect the current host document for directly observable WebMCP, browser policy, frame, framework, DOM topology and declared API evidence without probing protected resources or guessing security state.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true,untrustedContentHint:true},execute:()=>browserRuntimeSnapshot()},
   {name:'kata_browser_discover_webmcp_tools',description:'Discover WebMCP tools from explicitly requested secure descendant origins using the browser-authorized getTools({fromOrigins}) path. This read-only operation does not execute discovered tools and cannot bypass Permissions Policy or exposedTo origin gating.',inputSchema:{type:'object',properties:{fromOrigins:{type:'array',minItems:1,maxItems:8,items:{type:'string',minLength:1,maxLength:2048}},maxTools:{type:'integer',minimum:1,maximum:50}},required:['fromOrigins'],additionalProperties:false},annotations:{readOnlyHint:true,untrustedContentHint:true},execute:(options={},context={})=>discoverWebMcpTools(runtime,options,context)},
-  {name:'kata_browser_discover_api',description:'Discover and inventory standards-declared OpenAPI descriptions from the current document and optional current-origin RFC 9727 API catalog. This read-only tool never invokes API operations and preserves normal browser CORS, CSP, authentication and credential boundaries.',inputSchema:{type:'object',properties:{includeWellKnownCatalog:{type:'boolean'},maxDescriptions:{type:'integer',minimum:1,maximum:5}},required:[],additionalProperties:false},annotations:{readOnlyHint:true,untrustedContentHint:true},execute:(options={},context={})=>discoverCurrentDocument(options,context)},
+  {name:'kata_browser_discover_api',description:'Discover and inventory standards-declared OpenAPI descriptions from the current document and its declared or optional well-known RFC 9727 API catalog. This read-only tool never invokes API operations and preserves normal browser CORS, CSP, authentication and credential boundaries.',inputSchema:{type:'object',properties:{includeWellKnownCatalog:{type:'boolean'},maxDescriptions:{type:'integer',minimum:1,maximum:5}},required:[],additionalProperties:false},annotations:{readOnlyHint:true,untrustedContentHint:true},execute:(options={},context={})=>discoverCurrentDocument(options,context)},
   {name:'kata_browser_compile_api_tools',description:'Compile standards-discovered OpenAPI operations into local preview-only agent tool contracts. Resolves bounded local component references, excludes credential arguments, never fetches external references, and never executes target API operations.',inputSchema:{type:'object',properties:{includeWellKnownCatalog:{type:'boolean'},maxDescriptions:{type:'integer',minimum:1,maximum:5},maxTools:{type:'integer',minimum:1,maximum:100}},required:[],additionalProperties:false},annotations:{readOnlyHint:true,untrustedContentHint:true},execute:async(options={},context={})=>compileOpenApiCandidates(await discoverCurrentDocument(options,context),{maxTools:options.maxTools??50})},
-  {name:'kata_browser_search_and_load_research',description:'Search live OpenAlex research and load the results into this browser-owned KATA workspace.',inputSchema:structuredClone(searchSchema),annotations:{readOnlyHint:false,untrustedContentHint:true},execute:({query,limit=8},context={})=>runtime.search(query,limit,'agent',{signal:context.signal})},
+  {name:'kata_browser_search_and_load_research',description:'Search live OpenAlex, Crossref, or both and load the results into this browser-owned KATA workspace. Year and work-type filters require OpenAlex.',inputSchema:structuredClone(searchSchema),annotations:{readOnlyHint:false,untrustedContentHint:true},
+   async execute(input,{signal}={}){
+    signal?.throwIfAborted();
+    assertSchema(searchSchema,input);
+    const options=researchToolOptions(input,signal);
+    return runtime.search(input.query,input.limit??8,'agent',{...options,provider:input.source??'openalex'});
+   }},
   {name:'kata_browser_workspace_summary',description:'Read the current browser-owned KATA workspace summary.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true,untrustedContentHint:false},execute:()=>runtime.summary()},
   {name:'kata_browser_list_automations',description:'List automations saved in this browser-owned KATA workspace.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true,untrustedContentHint:true},execute:()=>runtime.listAutomations()},
   {name:'kata_browser_run_saved_automation',description:'Preview and run a saved browser-owned KATA automation by ID against the current candidates.',inputSchema:{type:'object',properties:{automationId:{type:'string',minLength:1}},required:['automationId'],additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:false},execute:({automationId},context={})=>runtime.runAutomation(automationId,'agent',undefined,{signal:context.signal})},
@@ -98,7 +106,7 @@ function browserTools(runtime){
 export function createWebMcpRegistry(runtime,onStatus=()=>{}){
   let controller=null;
   async function refresh(){
-    controller?.abort();controller=new AbortController();const mc=getModelContext(runtime);if(!mc?.registerTool){onStatus({supported:false,active:[],collisions:[],rejected:[],error:null});return;}
+    controller?.abort();controller=new AbortController();const generation=controller;const mc=getModelContext(runtime);if(!mc?.registerTool){onStatus({supported:false,active:[],collisions:[],rejected:[],error:null});return;}
     const tools=[...canonicalTools(runtime),...browserTools(runtime)];
     const reserved=new Set(tools.map(x=>x.name)),collisions=[];
     for(const p of runtime.listPrograms()){
@@ -110,9 +118,11 @@ export function createWebMcpRegistry(runtime,onStatus=()=>{}){
     const exposedTo=exposureConfig(runtime),registrationOptions={signal:controller.signal,...(exposedTo.length?{exposedTo}:{})};
     const active=[],rejected=[];
     for(const tool of tools){
+      if(generation.signal.aborted)return;
       try{await mc.registerTool(tool,registrationOptions);active.push(tool.name);}
       catch(error){rejected.push({name:tool.name,error:error instanceof Error?error.message:String(error)});}
     }
+    if(generation.signal.aborted)return;
     const error=active.length===0&&rejected.length?rejected[0].error:null;
     if(error)controller.abort();
     onStatus({supported:true,active,collisions,rejected,error,...(exposedTo.length?{exposedTo}:{})});

@@ -4,14 +4,14 @@ import {createCommercialRouter} from '../lib/commercial/router.js';
 
 const identity={getPrincipal:async()=>null};
 
-test('public pricing is reachable without identity and cannot expose provider identifiers',async()=>{
+test('internal router pricing remains free-only and reachable without identity',async()=>{
   const router=createCommercialRouter({store:{},identity,pepper:'pepper',expectedOrigin:'https://kata.example'});
   const response=await router.handle(new Request('https://kata.example/api/pricing'));
   assert.equal(response.status,200);
   const payload=await response.json();
   assert.equal(payload.ok,true);
-  assert.equal(payload.plans.find(x=>x.id==='developer').priceInrMonthly,999);
-  assert.doesNotMatch(JSON.stringify(payload),/plan_[A-Za-z0-9]+|keySecret|webhookSecret/i);
+  assert.deepEqual(payload.plans.map(({id,priceInrMonthly})=>({id,priceInrMonthly})),[{id:'free',priceInrMonthly:0}]);
+  assert.doesNotMatch(JSON.stringify(payload),/developer|team|enterprise|plan_[A-Za-z0-9]+|keySecret|webhookSecret/i);
   assert.match(response.headers.get('cache-control'),/public/);
 });
 

@@ -77,6 +77,20 @@ test('compiles JSON request bodies and marks streaming operations without execut
   assert.equal(result.executesOperations,false);
 });
 
+test('rejects optional non-JSON and unresolved request bodies instead of advertising bodyless execution',async()=>{
+  const document={openapi:'3.1.0',info:{title:'Form API',version:'1'},servers:[{url:'/api'}],paths:{
+    '/optional-form':{post:{operationId:'optionalForm',requestBody:{required:false,content:{'application/x-www-form-urlencoded':{schema:{type:'object',properties:{query:{type:'string'}}}}}},responses:{'200':{description:'ok'}}}},
+    '/optional-unknown':{post:{operationId:'optionalUnknown',requestBody:{required:false,content:{'application/json':{}}},responses:{'200':{description:'ok'}}}},
+    '/json':{post:{operationId:'jsonBody',requestBody:{required:false,content:{'application/json':{schema:{type:'object'}}}},responses:{'200':{description:'ok'}}}}
+  }};
+  const discovery=await discoverBrowserApis({declaredApiDescriptions:['https://app.test/openapi.json'],includeWellKnownCatalog:false},{origin:'https://app.test',fetch:async()=>response(document)});
+  const result=compileOpenApiCandidates(discovery);
+  assert.deepEqual(result.rejected.map(item=>[item.operationId,item.reason]),[
+    ['optionalForm','unsupported_request_body_contract'],['optionalUnknown','unsupported_request_body_contract']
+  ]);
+  assert.deepEqual(result.tools.map(tool=>tool.name),['jsonBody']);
+});
+
 test('request preview validates required path/body inputs and never accepts auth material as a tool argument',async()=>{
   const discovery=await discoverBrowserApis({declaredApiDescriptions:['https://app.test/openapi.json'],includeWellKnownCatalog:false},{origin:'https://app.test',fetch:async()=>response(DOCUMENT)});
   const {tools}=compileOpenApiCandidates(discovery);

@@ -20,3 +20,10 @@ test('readJsonBody preserves UTF-8 characters split across stream chunks', async
   const parsed=await readJsonBody(req,131072);
   assert.deepEqual(parsed,payload);
 });
+
+test('readJsonBody rejects malformed UTF-8 instead of substituting replacement characters',async()=>{
+  const req=Readable.from([Buffer.from([0x7b,0x22,0x78,0x22,0x3a,0x22,0xff,0x22,0x7d])]);
+  req.headers={};
+
+  await assert.rejects(readJsonBody(req),{message:'INVALID_JSON'});
+});

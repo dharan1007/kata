@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Citation Audit Pass · KATA</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/citation-audit.css">
+  <script type="module" src="/src/citation-audit.js"></script>
+</head>
+<body class="citation-page">
+  <header class="citation-nav">
+    <a class="citation-logo" href="/">KATA</a>
+    <a href="/research">Free research workspace</a>
+  </header>
+  <main class="citation-main">
+    <h1>Zero-Hallucination<br>Citation Audit Pass</h1>
+    <p class="citation-lede">Check a bibliography or citation-bearing draft against OpenAlex and download a signed record of what KATA found.</p>
+    <section class="citation-panel" aria-label="Citation Audit Pass">
+      <div id="audit-purchase">
+        <p class="citation-badge" id="audit-mode" hidden>Dodo test mode · No real charge</p>
+        <h2 id="pass-heading">$19 <small>USD once per audit</small></h2>
+        <p>Checks DOI lookups and exact title and year matches. Unresolved citations stay visible in the report.</p>
+        <button class="primary" id="audit-buy" type="button" disabled>Open checkout</button>
+        <button id="audit-claim" type="button" hidden disabled>Check payment and unlock</button>
+        <details class="citation-help">
+          <summary>Already have an audit token?</summary>
+          <form id="audit-resume" method="post">
+            <label for="resume-token">Audit token</label>
+            <input id="resume-token" name="token" type="password" autocomplete="off" spellcheck="false" required>
+            <button type="submit">Use token</button>
+          </form>
+        </details>
+      </div>
+      <div id="audit-editor" hidden>
+        <h2>Run your citation audit</h2>
+        <details class="citation-help">
+          <summary>Your audit token</summary>
+          <label for="pass-token">KATA_TOKEN</label>
+          <input id="pass-token" type="password" readonly autocomplete="off">
+          <div class="citation-actions">
+            <button id="copy-pass" type="button">Copy token</button>
+            <button id="reveal-pass" type="button" aria-pressed="false">Show token</button>
+          </div>
+        </details>
+        <form id="audit-form" method="post">
+          <label for="audit-input">Bibliography or draft excerpt</label>
+          <p id="audit-input-help">Use up to 30 nonempty lines. Paste lines containing DOIs, or use <code>Title | Year</code>. Use <code>Title | Year | DOI</code> to check all three fields against the same record. KATA looks up only the identifiers and titles it extracts and flags unsupported lines for review.</p>
+          <textarea id="audit-input" name="input" rows="8" required maxlength="16000" aria-describedby="audit-input-help" spellcheck="false"></textarea>
+          <button class="primary" id="audit-run" type="submit">Run audit</button>
+        </form>
+      </div>
+      <p id="audit-status" role="status">Connecting to the audit service…</p>
+    </section>
+    <section class="citation-panel" id="audit-results" hidden aria-labelledby="audit-results-heading">
+      <h2 id="audit-results-heading">Citation results</h2>
+      <p>A DOI result shows whether OpenAlex has the identifier. Check the returned title against the source you meant to cite.</p>
+      <ol id="audit-rows"></ol>
+      <button id="audit-download" type="button">Download signed JSON manifest</button>
+    </section>
+  </main>
+</body>
+</html>

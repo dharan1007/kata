@@ -14,7 +14,7 @@ test('MCP 2026 decodes Base64-sentinel Mcp-Name before routing validation',async
   const toolName='検索-工具';
   let invoked=false;
   const registry={
-    list(){return[];},
+    list(){return[{name:toolName}];},
     async invoke(name,args){
       invoked=true;
       assert.equal(name,toolName);

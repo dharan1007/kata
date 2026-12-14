@@ -55,7 +55,7 @@ test('bounds recursive schema refs and rejects cyclic required input rather than
   assert.equal(discovery.operations[0].hasUnresolvedRequiredInputs,true);
   const compiled=compileOpenApiCandidates(discovery);
   assert.equal(compiled.tools.length,0);
-  assert.equal(compiled.rejected[0].reason,'unsupported_required_input');
+  assert.equal(compiled.rejected[0].reason,'unsupported_request_body_contract');
 });
 
 test('resolves bounded local OpenAPI Path Item refs into executable operations',async()=>{

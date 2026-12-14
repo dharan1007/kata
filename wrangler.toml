@@ -1,0 +1,18 @@
+name = "kata"
+main = "worker.js"
+compatibility_date = "2026-05-03"
+compatibility_flags = ["nodejs_compat"]
+send_metrics = false
+workers_dev = true
+keep_vars = true
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/server.json"]
+
+[[d1_databases]]
+binding = "KATA_CITATION_DB"
+database_name = "kata-db"
+database_id = "fa94c0f4-fbc7-4800-9114-4b27ee182b80"
+

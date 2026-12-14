@@ -2,6 +2,37 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createWebMcpRegistry} from '../src/webmcp.js';
 
+test('browser workspace search honors the canonical filters and rejects incompatible requests before dispatch',async t=>{
+ const tools=new Map(),calls=[];
+ const registry=createWebMcpRegistry({
+  modelContext:{registerTool:tool=>tools.set(tool.name,tool)},listPrograms:()=>[],
+  search:(query,limit,origin,options)=>calls.push({query,limit,origin,options})
+ });
+ t.after(()=>registry.dispose());
+ await registry.refresh();
+ const search=tools.get('kata_browser_search_and_load_research');
+ const controller=new AbortController();
+ const args={query:'climate change',fromYear:2020,toYear:2024,workTypes:['dataset','article']};
+ await search.execute(args,{signal:controller.signal});
+ assert.deepEqual(calls,[{query:args.query,limit:8,origin:'agent',options:{
+  signal:controller.signal,provider:'openalex',yearRange:{from:2020,to:2024},workTypes:['article','dataset']
+ }}]);
+ for(const [overrides,message] of [
+  [{source:'crossref'},'YEAR_FILTER_PROVIDER_UNSUPPORTED'],
+  [{source:'both',fromYear:undefined,toYear:undefined},'WORK_TYPE_FILTER_PROVIDER_UNSUPPORTED'],
+  [{fromYear:2025},'INVALID_YEAR_RANGE'],
+  [{toYear:undefined},'INVALID_YEAR_RANGE'],
+  [{workTypes:['article','article']},'INVALID_ARGUMENTS'],
+  [{workTypes:['invented']},'INVALID_ARGUMENTS']
+ ]){
+  const input=JSON.parse(JSON.stringify({...args,...overrides}));
+  await assert.rejects(async()=>search.execute(input),{message});
+ }
+ controller.abort();
+ await assert.rejects(async()=>search.execute(args,{signal:controller.signal}),{name:'AbortError'});
+ assert.equal(calls.length,1);
+});
+
 test('WebMCP registers document.modelContext tools with abortable generations and plain results',async()=>{
  const calls=[];const mc={async registerTool(tool,{signal}){calls.push({tool,signal});}};
  let ws={version:1,knownWorks:{},savedWorks:{},runs:{},activity:[]};
@@ -34,15 +65,34 @@ test('WebMCP forwards invocation AbortSignal to canonical, browser-state and lea
  };
  const registry=createWebMcpRegistry(runtime);await registry.refresh();const controller=new AbortController();const context={signal:controller.signal};
  await registered.find(x=>x.name==='kata_search_research').execute({query:'agents',limit:3},context);
- await registered.find(x=>x.name==='kata_browser_search_and_load_research').execute({query:'agents',limit:3},context);
+ await registered.find(x=>x.name==='kata_browser_search_and_load_research').execute({query:'agents',limit:3,source:'both'},context);
  await registered.find(x=>x.name==='kata_browser_run_saved_automation').execute({automationId:'a1'},context);
  await registered.find(x=>x.name==='learned_x').execute({},context);
  assert.equal(seen.canonical.name,'kata_search_research');
  assert.equal(seen.canonical.options?.signal,controller.signal);
  assert.equal(seen.search.options?.signal,controller.signal);
+ assert.equal(seen.search.options?.provider,'both');
  assert.equal(seen.automation.options?.signal,controller.signal);
  assert.equal(seen.program.options?.signal,controller.signal);
  registry.dispose();
+});
+
+test('WebMCP API discovery passes document-declared catalog links to the bounded catalog reader',async()=>{
+ const previous={document:Object.getOwnPropertyDescriptor(globalThis,'document'),window:Object.getOwnPropertyDescriptor(globalThis,'window'),fetch:Object.getOwnPropertyDescriptor(globalThis,'fetch')};
+ const restore=name=>{if(previous[name])Object.defineProperty(globalThis,name,previous[name]);else delete globalThis[name];};
+ const calls=[],catalog={linkset:[{anchor:'https://app.test/','service-desc':[{href:'/openapi.json'}]}]};
+ Object.defineProperty(globalThis,'document',{configurable:true,value:{URL:'https://app.test/',documentElement:null,querySelector(){return null;},querySelectorAll(selector){return selector.includes('api-catalog')?[{href:'https://app.test/catalog.json',rel:'api-catalog'}]:[];}}});
+ const win={location:{href:'https://app.test/',origin:'https://app.test'}};win.top=win;Object.defineProperty(globalThis,'window',{configurable:true,value:win});
+ Object.defineProperty(globalThis,'fetch',{configurable:true,value:async(url)=>{calls.push(String(url));if(String(url)==='https://app.test/catalog.json')return{ok:true,status:200,url:String(url),headers:{get:name=>name==='content-type'?'application/linkset+json':null},text:async()=>JSON.stringify(catalog)};if(String(url)==='https://app.test/openapi.json')return{ok:true,status:200,url:String(url),headers:{get:name=>name==='content-type'?'application/json':null},text:async()=>JSON.stringify({openapi:'3.1.0',info:{title:'Public API',version:'1'},paths:{}})};throw new Error(`Unexpected API discovery request: ${url}`);}});
+ const registered=[],mc={async registerTool(tool){registered.push(tool);}};
+ const registry=createWebMcpRegistry({modelContext:mc,search:async()=>({}),summary:()=>({}),listAutomations:()=>[],runAutomation:async()=>({}),listPrograms:()=>[],executeProgram:async()=>({})});
+ try{
+  await registry.refresh();
+  const result=await registered.find(tool=>tool.name==='kata_browser_discover_api').execute({includeWellKnownCatalog:true});
+  assert.deepEqual(calls,['https://app.test/catalog.json','https://app.test/openapi.json']);
+  assert.equal(result.catalog.discoverySource,'document-link');
+  assert.equal(result.descriptions.length,1);
+ }finally{registry.dispose();restore('document');restore('window');restore('fetch');}
 });
 
 test('WebMCP cross-origin exposure accepts potentially trustworthy local development origins without allowing insecure remote HTTP',async()=>{

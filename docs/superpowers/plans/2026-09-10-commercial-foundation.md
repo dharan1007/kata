@@ -1,5 +1,7 @@
 # KATA Commercial Foundation Implementation Plan
 
+> Archived on 2026-11-12. This historical plan is superseded by [`../../PRODUCTION.md`](../../PRODUCTION.md). KATA is free-only; do not implement the paid control-plane path from this document as a current product feature.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add the provider-neutral commercial identity, tenant, project, invitation, credential, CSRF, and readiness foundation needed by every paid KATA feature.

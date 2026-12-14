@@ -1,5 +1,7 @@
 # KATA Razorpay Billing Implementation Plan
 
+> Archived on 2026-11-12. This historical plan is superseded by [`../../PRODUCTION.md`](../../PRODUCTION.md). KATA is free-only; do not implement checkout or paid entitlements from this document as current product features.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add a provider-isolated Razorpay subscription lifecycle whose server-side reconciled state is the only source of paid entitlements.

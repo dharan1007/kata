@@ -2,16 +2,17 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 
 test('product source preserves all ten routes and no inline event handlers',()=>{const app=fs.readFileSync(new URL('../src/app.js',import.meta.url),'utf8');for(const route of ['/dashboard','/research','/automations','/teach','/tools','/developers','/activity','/learn','/settings'])assert.match(app,new RegExp(route.replace('/','\\/')));const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');assert.doesNotMatch(html,/\son[a-z]+\s*=/i);assert.doesNotMatch(html,/style\s*=/i);});
 
-test('developer MCP example is a self-describing 2026-07-28 request',()=>{
+test('developer MCP request example is generated from the OpenAPI contract and stays masked',()=>{
   const app=fs.readFileSync(new URL('../src/app.js',import.meta.url),'utf8');
-  const start=app.indexOf('<h2>MCP request example</h2>');
-  assert.notEqual(start,-1,'developer MCP example must exist');
-  const example=app.slice(start,start+1400);
-  assert.match(example,/Content-Type: application\/json/);
-  assert.match(example,/Accept: application\/json, text\/event-stream/);
-  assert.match(example,/MCP-Protocol-Version: 2026-07-28/);
-  assert.match(example,/io\.modelcontextprotocol\/protocolVersion/);
-  assert.match(example,/io\.modelcontextprotocol\/clientCapabilities/);
+  const reference=fs.readFileSync(new URL('../src/api-reference.js',import.meta.url),'utf8');
+  const build=fs.readFileSync(new URL('../scripts/build.mjs',import.meta.url),'utf8');
+  assert.ok(app.includes('renderApiReference(apiReference,esc)'));
+  assert.ok(reference.includes('Accept: application/json, text/event-stream'));
+  assert.ok(reference.includes('MCP-Protocol-Version: '));
+  assert.ok(reference.includes('io.modelcontextprotocol/protocolVersion'));
+  assert.ok(reference.includes('id="api-mcp-token" type="password"'));
+  assert.ok(reference.includes('data-mcp-example'));
+  assert.ok(build.includes('src/api-reference.js'));
 });
 
 test('README MCP request example includes the required Streamable HTTP Accept contract',()=>{
