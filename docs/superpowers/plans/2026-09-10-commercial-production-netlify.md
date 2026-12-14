@@ -1,5 +1,7 @@
 # KATA Commercial Production Migration and Release Governance Implementation Plan
 
+> Archived on 2026-11-12. This historical plan is superseded by [`../../PRODUCTION.md`](../../PRODUCTION.md). KATA is free-only; do not implement the paid control-plane path from this document as a current product feature.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Move KATA's commercial production surface from Vercel Hobby to a source-bound Netlify Free bootstrap deployment with equivalent-or-stronger verification, hard budget safety, production database migrations, and truthful launch readiness.
@@ -95,7 +97,7 @@ git commit -m "refactor: make KATA public API provider neutral"
 
 - [ ] **Step 1: Write RED routing/header tests**
 
-Assert unknown API paths return JSON 404 rather than SPA HTML, static app routes resolve to the shell, and Netlify configuration preserves HSTS, CSP, nosniff, frame protection, referrer policy, Origin-Agent-Cluster and `Permissions-Policy: ... tools=(self)` semantics from current production configuration.
+Assert unknown API paths return JSON 404 rather than SPA HTML, static app routes resolve to the shell, and Netlify configuration preserves HSTS, CSP, nosniff, frame protection, referrer policy, Origin-Agent-Cluster, and the Permissions-Policy defaults: camera, microphone and geolocation denied, with WebMCP `tools` left at its specification default of `self`.
 
 - [ ] **Step 2: Confirm RED**
 

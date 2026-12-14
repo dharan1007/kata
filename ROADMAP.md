@@ -8,7 +8,7 @@ The project will prove that before growing into a long list of shallow integrati
 
 - Keep the production deployment workflow as strict as the local release gate; a failed promotion is a failed release even when tests are green.
 - Keep one semantic contract for every canonical tool across HTTP, MCP, WebMCP and model-native projections; browser-owned stateful conveniences must use explicit browser-scoped names rather than overload canonical names.
-- Expand OpenAlex normalization, timeout, retry, rate-limit and explicit-failure coverage.
+- Preserve the two-provider search contract: merge only normalized-DOI matches, retain every provider record ID, and make partial availability explicit.
 - Add more two-demonstration anti-unification fixtures, including negative/generalization-boundary cases.
 - Keep HTTP, OpenAI-style, Anthropic-style, Gemini-style, MCP and WebMCP schemas derived from one canonical registry.
 - Expand cancellation tests so aborted browser work cannot commit partial workspace state.
@@ -21,7 +21,7 @@ The project will prove that before growing into a long list of shallow integrati
 - Add client configuration examples for major MCP hosts without creating client-specific business logic.
 - Create a public workflow-generalization benchmark that separates semantic compilation quality from connector availability.
 - Add a controlled corpus of real research workflows with expected semantic programs.
-- Evaluate a second scholarly connector only after its authentication, normalization, rate-limit and failure contract is explicit; candidate ecosystems include Crossref or Semantic Scholar, subject to their current APIs/terms.
+- Evaluate a third scholarly connector only after its authentication, normalization, rate-limit and failure contract is explicit; candidate ecosystems include Semantic Scholar, subject to its current APIs/terms.
 - Add import/export for reusable workflow programs with schema/version validation.
 
 ## Later — durable execution beyond an open browser

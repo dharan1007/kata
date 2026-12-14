@@ -68,12 +68,12 @@ export function buildAuthorizedExecutionPreview(candidate,args,pageOrigin,option
   try{assertSchema(candidate.inputSchema,args);}catch(error){const details=Array.isArray(error?.details)&&error.details.length?`: ${error.details.join('; ')}`:'';throw new TypeError(`Invalid API execution arguments${details}`);}
   const page=safeHttpUrl(pageOrigin),request=previewOpenApiRequest(candidate,args);if(!page)throw new TypeError('A valid HTTP(S) page origin is required');
   const target=safeHttpUrl(request.url);if(!target)throw new TypeError('Candidate request URL is invalid');
-  const method=String(request.method??'').toUpperCase(),sameOrigin=target.origin===page.origin,unsupportedMethod=FORBIDDEN_BROWSER_METHODS.has(method)||!method||/\s/.test(method),auth=authorizationPlan(request,options.credentialInventory,target.origin);
+  const method=String(request.method??'').toUpperCase(),sameOrigin=target.origin===page.origin,unsupportedMethod=FORBIDDEN_BROWSER_METHODS.has(method)||!method||/\s/.test(method),unsupportedMethodBody=(method==='GET'||method==='HEAD')&&request.body!==null&&request.body!==undefined,auth=authorizationPlan(request,options.credentialInventory,target.origin);
   const timeoutMs=boundedInt(options.timeoutMs,DEFAULT_TIMEOUT_MS,250,MAX_TIMEOUT_MS),maxResponseBytes=boundedInt(options.maxResponseBytes,DEFAULT_RESPONSE_BYTES,1,MAX_RESPONSE_BYTES);
   const headers=sanitizeHeaders(request.headers);assertRequestBudgets(target.href,headers,request.body??null);
   const brokeredInsecure=auth.credentialBindings.length>0&&!secureCredentialTransport(target);
-  const blockedReason=!sameOrigin?'same_origin_required':unsupportedMethod?'unsupported_browser_method':auth.authorizationStrategy==='unsupported-browser-managed'?'authorization_setup_required':brokeredInsecure?'secure_transport_required':null;
-  return{operationName:candidate.name,method,url:target.href,headers,body:request.body??null,security:[...(request.security??[])],securityRequirements:canonicalize(request.securityRequirements??[]),securitySchemes:canonicalize(request.securitySchemes??[]),requiresAuthorization:auth.requiresAuthorization,credentialMode:auth.credentialMode,authorizationStrategy:auth.authorizationStrategy,selectedSecurityRequirement:auth.selectedSecurityRequirement,credentialBindings:auth.credentialBindings,streamingMedia:[...(request.streamingMedia??[])],sameOrigin,stateChanging:!SAFE_METHODS.has(method),redirect:'error',cache:'no-store',timeoutMs,maxResponseBytes,readyToExecute:blockedReason===null,blockedReason};
+  const blockedReason=!sameOrigin?'same_origin_required':unsupportedMethod?'unsupported_browser_method':unsupportedMethodBody?'browser_method_body_unsupported':auth.authorizationStrategy==='unsupported-browser-managed'?'authorization_setup_required':brokeredInsecure?'secure_transport_required':null;
+  return{operationName:candidate.name,method,url:target.href,headers,body:request.body??null,security:[...(request.security??[])],securityRequirements:canonicalize(request.securityRequirements??[]),securitySchemes:canonicalize(request.securitySchemes??[]),requiresAuthorization:auth.requiresAuthorization,credentialMode:auth.credentialMode,authorizationStrategy:auth.authorizationStrategy,selectedSecurityRequirement:auth.selectedSecurityRequirement,credentialBindings:auth.credentialBindings,streamingMedia:[...(request.streamingMedia??[])],responseContracts:canonicalize(request.responseContracts??[]),responseContractsTruncated:Boolean(request.responseContractsTruncated),responseContractsUnresolved:Boolean(request.responseContractsUnresolved),sameOrigin,stateChanging:!SAFE_METHODS.has(method),redirect:'error',cache:'no-store',timeoutMs,maxResponseBytes,readyToExecute:blockedReason===null,blockedReason};
 }
 
 export async function fingerprintExecutionPreview(preview,cryptoImpl=globalThis.crypto){if(!cryptoImpl?.subtle?.digest)throw new Error('Web Crypto SHA-256 is unavailable');const serialized=JSON.stringify(canonicalize(preview));const bytes=new TextEncoder().encode(serialized),digest=await cryptoImpl.subtle.digest('SHA-256',bytes);return [...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,'0')).join('');}
@@ -87,6 +87,22 @@ export function executionRequestFromPreview(preview){
   return{method:preview.method,url:preview.url,headers:{...(preview.headers??{})},body:preview.body??null,credentials:preview.credentialMode,credentialBindings:bindings,redirect:'error',cache:'no-store',timeoutMs:preview.timeoutMs,maxResponseBytes:preview.maxResponseBytes};
 }
 
+export function classifyApiResponseContract(response,contracts=[],flags={}){
+  const status=Number(response?.status),exact=contracts.find(item=>item?.status===String(status)),wild=contracts.find(item=>new RegExp(`^${Math.floor(status/100)}[xX]{2}$`).test(String(item?.status))),fallback=contracts.find(item=>item?.status==='default'),contract=exact??wild??fallback;
+  if(!contract)return{status:'unmatched',matchedStatus:null,mediaType:null,bodyValid:null,errors:[],truncated:Boolean(flags.truncated),unresolved:Boolean(flags.unresolved)};
+  if(contract.unresolved)return{status:'unresolved',matchedStatus:contract.status,mediaType:null,bodyValid:null,errors:[],truncated:Boolean(flags.truncated),unresolved:true};
+  if(!(contract.media??[]).length)return{status:'matched',matchedStatus:contract.status,mediaType:null,bodyValid:null,errors:[],truncated:Boolean(flags.truncated),unresolved:Boolean(flags.unresolved)};
+  const mediaType=String(response?.contentType??'').split(';')[0].trim().toLowerCase(),media=(contract.media??[]).find(item=>item?.type===mediaType),declared=(contract.media??[]).find(item=>item?.type?.endsWith('/*')&&item.type!=='*/*'&&mediaType.startsWith(item.type.slice(0,-1)))??(contract.media??[]).find(item=>item?.type==='*/*');
+  const selected=media??declared;
+  if(!selected)return{status:'media_mismatch',matchedStatus:contract.status,mediaType:mediaType||null,bodyValid:null,errors:[],truncated:Boolean(flags.truncated),unresolved:Boolean(flags.unresolved||contract.mediaTruncated)};
+  if(selected.unresolved)return{status:'unresolved',matchedStatus:contract.status,mediaType:mediaType||null,bodyValid:null,errors:[],truncated:Boolean(flags.truncated||contract.mediaTruncated),unresolved:true};
+  if(selected.schema===null||selected.schema===undefined)return{status:'matched',matchedStatus:contract.status,mediaType:mediaType||null,bodyValid:null,errors:[],truncated:Boolean(flags.truncated||contract.mediaTruncated),unresolved:Boolean(flags.unresolved)};
+  if(flags.truncated||response?.truncated||typeof response?.bodyText!=='string')return{status:'body_unavailable',matchedStatus:contract.status,mediaType:mediaType||null,bodyValid:null,errors:[],truncated:Boolean(flags.truncated||response?.truncated),unresolved:Boolean(flags.unresolved)};
+  if(!/(?:^application\/json$|\+json$)/i.test(mediaType))return{status:'unsupported_validation_media',matchedStatus:contract.status,mediaType:mediaType||null,bodyValid:null,errors:[],truncated:false,unresolved:Boolean(flags.unresolved)};
+  let body;try{body=JSON.parse(response.bodyText);}catch{return{status:'invalid_json',matchedStatus:contract.status,mediaType,bodyValid:false,errors:['response body is not valid JSON'],truncated:false,unresolved:Boolean(flags.unresolved)};}
+  try{assertSchema(selected.schema,body);return{status:'valid',matchedStatus:contract.status,mediaType,bodyValid:true,errors:[],truncated:false,unresolved:Boolean(flags.unresolved)};}catch(error){if(error?.message==='INVALID_SCHEMA')return{status:'unresolved',matchedStatus:contract.status,mediaType,bodyValid:null,errors:Array.isArray(error?.details)?error.details.slice(0,20):['response schema is not executable'],truncated:false,unresolved:true};return{status:'schema_mismatch',matchedStatus:contract.status,mediaType,bodyValid:false,errors:Array.isArray(error?.details)?error.details.slice(0,20):['response schema validation failed'],truncated:false,unresolved:Boolean(flags.unresolved)};}
+}
+
 export async function executePageApiRequest(request,runtime={}){
   const scope=runtime&&typeof runtime==='object'?runtime:{};
   const currentOrigin=scope.location?.origin??globalThis.location?.origin;
@@ -97,6 +113,7 @@ export async function executePageApiRequest(request,runtime={}){
   const publicUrl=target.href;
   const method=String(request?.method??'').toUpperCase();
   if(!method||/\s/.test(method)||['CONNECT','TRACE','TRACK'].includes(method))throw new TypeError('Unsupported browser HTTP method');
+  if((method==='GET'||method==='HEAD')&&request?.body!==null&&request?.body!==undefined)throw new TypeError(`Browser ${method} requests cannot include a body`);
   const credentials=request?.credentials==='same-origin'?'same-origin':request?.credentials==='omit'?'omit':null;
   if(!credentials)throw new TypeError('Unsupported credential mode');
   if(request?.redirect!=='error')throw new TypeError('Redirects must remain disabled for API execution');
@@ -138,7 +155,7 @@ export async function executePageApiRequest(request,runtime={}){
       }else throw new Error('Credential transport is not supported.');
     }
   }
-  const body=(method==='GET'||method==='HEAD')?null:(request?.body??null);
+  const body=request?.body??null;
   const Encoder=scope.TextEncoder??globalThis.TextEncoder;
   let headerBytes=0;
   for(const [name,value] of Object.entries(headers))headerBytes+=new Encoder().encode(`${name}: ${value}\r\n`).length;

@@ -1,3 +1,5 @@
+const MAX_DECLARED_API_CATALOG_LINKS=12;
+
 export function inspectBrowserRuntime(runtime={}){
   function frameRelationship(win){
     if(!win)return'unknown';
@@ -29,11 +31,22 @@ export function inspectBrowserRuntime(runtime={}){
   function declaredApis(doc){
     const out=[];
     try{
-      for(const link of doc?.querySelectorAll?.('link[rel="service-desc"],link[type="application/openapi+json"],link[type="application/vnd.oai.openapi+json"]')??[]){
+      for(const link of doc?.querySelectorAll?.('link[rel~="service-desc" i],link[type="application/openapi+json"],link[type="application/vnd.oai.openapi+json"]')??[]){
         const href=link.href||link.getAttribute?.('href');if(href&&!out.includes(href))out.push(href);
       }
     }catch{}
     return out;
+  }
+  function declaredApiCatalogs(doc){
+    const urls=[];let truncated=false;
+    try{
+      const links=doc?.querySelectorAll?.('link[rel~="api-catalog" i]')??[];
+      for(let i=0;i<links.length;i++){
+        if(i>=MAX_DECLARED_API_CATALOG_LINKS){truncated=true;break;}
+        const link=links[i],href=link.href||link.getAttribute?.('href');if(href&&!urls.includes(href))urls.push(href);
+      }
+    }catch{}
+    return{urls,truncated};
   }
   function frameDocumentEvidence(doc,index,nav){
     const apis=declaredApis(doc);
@@ -101,7 +114,7 @@ export function inspectBrowserRuntime(runtime={}){
   const doc=runtime.document??globalThis.document,win=runtime.window??globalThis.window,nav=runtime.navigator??globalThis.navigator;
   const environment=baseEnvironment({doc,win,nav});
   const maxDomNodes=boundedInt(runtime.maxDomNodes,5000,32,20000);
-  const topology=domTopology(doc,maxDomNodes),apis=declaredApis(doc),cspMeta=metaCsp(doc);
+  const topology=domTopology(doc,maxDomNodes),apis=declaredApis(doc),apiCatalogs=declaredApiCatalogs(doc),cspMeta=metaCsp(doc);
   if(apis.length)environment.api='documented';
   const observedRuntime={
     url:win?.location?.href??doc?.URL??null,
@@ -111,9 +124,11 @@ export function inspectBrowserRuntime(runtime={}){
     dom:topology,
     frameContexts:topology.frameContexts,
     declaredApiDescriptions:apis,
+    declaredApiCatalogs:apiCatalogs.urls,
+    declaredApiCatalogsTruncated:apiCatalogs.truncated,
     cspMetaPresent:Boolean(cspMeta),
     cspMeta,
-    notes:['A service-desc/OpenAPI link establishes that a machine-readable service description is declared; it does not establish CORS, authentication, policy, quota, reachability, or permission to call that API.','CORS, response-header CSP, authentication, bot protection, rate limits and service terms are intentionally not inferred by this probe.','Accessible same-origin iframe documents are inspected for their own WebMCP availability, tools Permissions Policy state and declared machine-readable APIs. Inaccessible/cross-origin frame contents remain opaque and are never bypassed.',topology.truncated?`DOM topology inspection stopped after ${topology.inspectedNodes} nodes at the configured safety bound; topology counts and frame-context evidence are partial.`:'DOM topology inspection completed within the configured safety bound.']
+    notes:['A service-desc/OpenAPI link establishes that a machine-readable service description is declared; it does not establish CORS, authentication, policy, quota, reachability, or permission to call that API.','An api-catalog link identifies a publisher-declared catalog location; it does not grant access to the catalog or its APIs.','CORS, response-header CSP, authentication, bot protection, rate limits and service terms are intentionally not inferred by this probe.','Accessible same-origin iframe documents are inspected for their own WebMCP availability, tools Permissions Policy state and declared machine-readable APIs. Inaccessible/cross-origin frame contents remain opaque and are never bypassed.',topology.truncated?`DOM topology inspection stopped after ${topology.inspectedNodes} nodes at the configured safety bound; topology counts and frame-context evidence are partial.`:'DOM topology inspection completed within the configured safety bound.']
   };
   const evidence=[
     {key:'frame',value:environment.frame,source:'browser-runtime',confidence:1},
@@ -122,6 +137,8 @@ export function inspectBrowserRuntime(runtime={}){
     {key:'api',value:environment.api,source:apis.length?'service-description-declaration':'browser-runtime',confidence:apis.length?1:0.25},
     {key:'secureContext',value:observedRuntime.secureContext,source:'browser-runtime',confidence:1},
     {key:'declaredApiDescriptions',value:apis,source:'document-link-declarations',confidence:1},
+    {key:'declaredApiCatalogs',value:apiCatalogs.urls,source:'document-link-declarations',confidence:1},
+    {key:'declaredApiCatalogsTruncated',value:apiCatalogs.truncated,source:'document-link-declarations',confidence:1},
     {key:'accessibleFrameContexts',value:topology.frameContexts,source:'browser-runtime',confidence:topology.truncated?0.75:1},
     {key:'domTopologyCoverage',value:topology.truncated?'partial':'complete',source:'browser-runtime',confidence:1}
   ];

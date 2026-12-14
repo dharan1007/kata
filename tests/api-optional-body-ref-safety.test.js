@@ -41,6 +41,6 @@ test('does not expose an optional JSON body when any nested schema reference is 
   assert.equal(discovery.operations.length,1);
 
   const compiled=compileOpenApiCandidates(discovery);
-  assert.equal(compiled.tools.length,1);
-  assert.equal(Object.hasOwn(compiled.tools[0].inputSchema.properties,'body'),false);
+  assert.equal(compiled.tools.length,0);
+  assert.equal(compiled.rejected[0].reason,'unsupported_request_body_contract');
 });

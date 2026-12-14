@@ -20,7 +20,7 @@ function modernToolRequest(meta=TRACE_META){
 test('MCP 2026 passes valid W3C trace context into tool execution context unchanged',async()=>{
   let receivedMeta;
   const registry={
-    list:()=>[],
+    list:()=>[{name:'kata_search_research'}],
     invoke:async(_name,_args,ctx)=>{receivedMeta=ctx.meta;return{ok:true};}
   };
   const response=await handleMcpRequest(modernToolRequest(),{registry});
@@ -38,7 +38,7 @@ test('MCP rejects malformed or zero W3C traceparent before tool execution',async
     '00-0af7651916cd43dd8448eb211c80319c-00f067aa0ba902b7-01-extra'
   ]){
     let invoked=false;
-    const registry={list:()=>[],invoke:async()=>{invoked=true;return{ok:true};}};
+    const registry={list:()=>[{name:'kata_search_research'}],invoke:async()=>{invoked=true;return{ok:true};}};
     const response=await handleMcpRequest(modernToolRequest({...TRACE_META,traceparent}),{registry});
     assert.equal(response.status,400,traceparent);
     assert.equal(response.body.error.code,-32602,traceparent);
@@ -51,7 +51,7 @@ test('MCP rejects malformed or zero W3C traceparent before tool execution',async
 test('MCP accepts a structurally valid future traceparent version without interpreting extension fields',async()=>{
   const traceparent='01-0af7651916cd43dd8448eb211c80319c-00f067aa0ba902b7-01-vendor-extension';
   let receivedMeta;
-  const registry={list:()=>[],invoke:async(_name,_args,ctx)=>{receivedMeta=ctx.meta;return{ok:true};}};
+  const registry={list:()=>[{name:'kata_search_research'}],invoke:async(_name,_args,ctx)=>{receivedMeta=ctx.meta;return{ok:true};}};
   const response=await handleMcpRequest(modernToolRequest({...TRACE_META,traceparent}),{registry});
   assert.equal(response.status,200);
   assert.equal(receivedMeta.traceparent,traceparent);
@@ -64,7 +64,7 @@ test('MCP rejects oversized or excess-member tracestate before tool execution',a
   ];
   for(const tracestate of invalidValues){
     let invoked=false;
-    const registry={list:()=>[],invoke:async()=>{invoked=true;return{ok:true};}};
+    const registry={list:()=>[{name:'kata_search_research'}],invoke:async()=>{invoked=true;return{ok:true};}};
     const response=await handleMcpRequest(modernToolRequest({...TRACE_META,tracestate}),{registry});
     assert.equal(response.status,400);
     assert.equal(response.body.error.code,-32602);
@@ -76,7 +76,7 @@ test('MCP rejects oversized or excess-member tracestate before tool execution',a
 test('MCP rejects malformed tracestate syntax before tool execution',async()=>{
   const tracestate='Vendor=opaque';
   let invoked=false;
-  const registry={list:()=>[],invoke:async()=>{invoked=true;return{ok:true};}};
+  const registry={list:()=>[{name:'kata_search_research'}],invoke:async()=>{invoked=true;return{ok:true};}};
   const response=await handleMcpRequest(modernToolRequest({...TRACE_META,tracestate}),{registry});
   assert.equal(response.status,400);
   assert.equal(response.body.error.code,-32602);
@@ -91,7 +91,7 @@ test('MCP rejects oversized or excess-member baggage before tool execution',asyn
   ];
   for(const baggage of invalidValues){
     let invoked=false;
-    const registry={list:()=>[],invoke:async()=>{invoked=true;return{ok:true};}};
+    const registry={list:()=>[{name:'kata_search_research'}],invoke:async()=>{invoked=true;return{ok:true};}};
     const response=await handleMcpRequest(modernToolRequest({...TRACE_META,baggage}),{registry});
     assert.equal(response.status,400);
     assert.equal(response.body.error.code,-32602);
@@ -103,7 +103,7 @@ test('MCP rejects oversized or excess-member baggage before tool execution',asyn
 test('MCP rejects malformed baggage syntax before tool execution',async()=>{
   const baggage='tenant="acme"';
   let invoked=false;
-  const registry={list:()=>[],invoke:async()=>{invoked=true;return{ok:true};}};
+  const registry={list:()=>[{name:'kata_search_research'}],invoke:async()=>{invoked=true;return{ok:true};}};
   const response=await handleMcpRequest(modernToolRequest({...TRACE_META,baggage}),{registry});
   assert.equal(response.status,400);
   assert.equal(response.body.error.code,-32602);
@@ -113,7 +113,7 @@ test('MCP rejects malformed baggage syntax before tool execution',async()=>{
 
 test('MCP trace metadata cannot override routing or authorization decisions',async()=>{
   let invoked=false;
-  const registry={list:()=>[],invoke:async()=>{invoked=true;return{ok:true};}};
+  const registry={list:()=>[{name:'kata_search_research'}],invoke:async()=>{invoked=true;return{ok:true};}};
   const response=await handleMcpRequest({
     ...modernToolRequest({...TRACE_META,baggage:'authorization=Bearer%20forged,mcp-name=other_tool'}),
     headers:{'mcp-protocol-version':MCP_VERSION,'mcp-method':'tools/call','mcp-name':'wrong_tool'}
@@ -129,7 +129,7 @@ test('MCP requests without trace context preserve existing behavior',async()=>{
     'vendor.example/context':'opaque'
   };
   let receivedMeta;
-  const registry={list:()=>[],invoke:async(_name,_args,ctx)=>{receivedMeta=ctx.meta;return{ok:true};}};
+  const registry={list:()=>[{name:'kata_search_research'}],invoke:async(_name,_args,ctx)=>{receivedMeta=ctx.meta;return{ok:true};}};
   const response=await handleMcpRequest(modernToolRequest(meta),{registry});
   assert.equal(response.status,200);
   assert.deepEqual(receivedMeta,meta);

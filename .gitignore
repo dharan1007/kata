@@ -2,6 +2,7 @@ node_modules/
 dist/
 artifacts/
 .vercel/
+.wrangler/
 .DS_Store
 *.tgz
 *.log

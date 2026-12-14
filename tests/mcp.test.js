@@ -27,7 +27,7 @@ test('MCP rejects malformed JSON-RPC requests before invoking tools',async()=>{
 
 test('MCP reports failed tool receipts as tool execution errors visible to the model',async()=>{
  const registry={
-  list:()=>[],
+  list:()=>[{name:'kata_run_automation'}],
   invoke:async()=>({workspace:{version:1},receipt:{status:'failed',error:'STALE_PREVIEW',processed:0}})
  };
  const response=await handleMcpRequest({
@@ -43,7 +43,7 @@ test('MCP reports failed tool receipts as tool execution errors visible to the m
 
 test('MCP keeps thrown tool-handler failures in the tool result so agents can recover',async()=>{
  const registry={
-  list:()=>[],
+  list:()=>[{name:'kata_search_research'}],
   invoke:async()=>{const error=new Error('UPSTREAM_RATE_LIMITED');error.details={retryAfterSeconds:12};throw error;}
  };
  const response=await handleMcpRequest({
@@ -58,9 +58,18 @@ test('MCP keeps thrown tool-handler failures in the tool result so agents can re
  assert.match(response.body.result.content[0].text,/UPSTREAM_RATE_LIMITED/);
 });
 
+test('MCP preserves only bounded OpenAlex rate-limit retry and reset hints',async()=>{
+ const registry={list:()=>[{name:'kata_search_research'}],invoke:async()=>{const error=new Error('UPSTREAM_RATE_LIMITED');error.details={retryAfterSeconds:15,rateLimitResetSeconds:43200,token:'private'};throw error;}};
+ const response=await handleMcpRequest({
+  headers:{'mcp-protocol-version':MCP_VERSION,'mcp-method':'tools/call','mcp-name':'kata_search_research'},
+  body:{jsonrpc:'2.0',id:311,method:'tools/call',params:{name:'kata_search_research',arguments:{query:'agents'},_meta:modernMeta()}}
+ },{registry});
+ assert.deepEqual(response.body.result.structuredContent.details,{retryAfterSeconds:15,rateLimitResetSeconds:43200});
+});
+
 test('MCP sanitizes unexpected tool crashes while keeping them model-visible',async()=>{
  const registry={
-  list:()=>[],
+  list:()=>[{name:'kata_search_research'}],
   invoke:async()=>{const error=new Error('postgres://admin:secret@db.internal/customer');error.details={sql:'select * from private_users'};throw error;}
  };
  const response=await handleMcpRequest({
@@ -93,6 +102,25 @@ test('MCP reports unknown tools as Invalid Params protocol errors in both protoc
  assert.equal(legacy.body.error.code,-32602);
  assert.match(legacy.body.error.message,/unknown tool/i);
  assert.equal(legacy.body.result,undefined);
+});
+
+test('MCP denies tools omitted from discovery before invoking them in both protocol eras',async()=>{
+ let invoked=0;
+ const registry={list:()=>[{name:'visible_tool'}],invoke:async()=>{invoked++;return{unexpected:true};}};
+ const modern=await handleMcpRequest({
+  headers:{'mcp-protocol-version':MCP_VERSION,'mcp-method':'tools/call','mcp-name':'hidden_tool'},
+  body:{jsonrpc:'2.0',id:35,method:'tools/call',params:{name:'hidden_tool',arguments:{},_meta:modernMeta()}}
+ },{registry});
+ assert.equal(modern.status,400);
+ assert.equal(modern.body.error.code,-32602);
+
+ const legacy=await handleMcpRequest({
+  headers:{'mcp-protocol-version':LEGACY_MCP_VERSION},
+  body:{jsonrpc:'2.0',id:36,method:'tools/call',params:{name:'hidden_tool',arguments:{}}}
+ },{registry});
+ assert.equal(legacy.status,400);
+ assert.equal(legacy.body.error.code,-32602);
+ assert.equal(invoked,0);
 });
 
 test('MCP 2026-07-28 requires a self-describing metadata envelope and applies header validation before version support checks',async()=>{

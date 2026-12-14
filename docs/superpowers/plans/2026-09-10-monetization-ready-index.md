@@ -1,5 +1,7 @@
 # KATA Monetization-Ready Implementation Index
 
+> Archived on 2026-11-12. This historical plan is superseded by [`../../PRODUCTION.md`](../../PRODUCTION.md). KATA is free-only; do not resume the paid monetization plan unless the product owner explicitly changes the product direction.
+
 This index coordinates the seven implementation plans for the approved monetization-ready control-plane design. It is not an eighth implementation subsystem; it defines dependency order, shared interfaces, release gates, and external operator prerequisites.
 
 **Design:** `docs/superpowers/specs/2026-09-10-monetization-ready-control-plane-design.md`

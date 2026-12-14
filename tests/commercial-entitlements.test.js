@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {PLAN_IDS,getPlanEntitlements,getPublicPlans} from '../lib/commercial/plans.js';
 import {deriveEffectiveEntitlements} from '../lib/commercial/entitlements.js';
 
-test('canonical plans expose immutable authorization and safe pricing metadata',()=>{
+test('legacy internal entitlements remain immutable while the public catalog is free only',()=>{
   assert.deepEqual(PLAN_IDS,['free','developer','team','enterprise']);
   assert.deepEqual(getPlanEntitlements('free'),{
     maxProjects:2,monthlyEvaluations:30,historyDays:7,privateProjects:false,
@@ -13,8 +13,8 @@ test('canonical plans expose immutable authorization and safe pricing metadata',
   });
   assert.equal(getPlanEntitlements('developer').monthlyEvaluations,500);
   assert.equal(getPlanEntitlements('team').organizationMembers,10);
-  assert.equal(getPublicPlans().find(p=>p.id==='developer').priceInrMonthly,999);
-  assert.equal(getPublicPlans().find(p=>p.id==='team').priceInrMonthly,4999);
+  assert.deepEqual(getPublicPlans().map(({id,priceInrMonthly})=>({id,priceInrMonthly})),[{id:'free',priceInrMonthly:0}]);
+  assert.doesNotMatch(JSON.stringify(getPublicPlans()),/developer|team|enterprise|checkout|commercial support/i);
   assert.ok(Object.isFrozen(getPlanEntitlements('team')));
   assert.doesNotMatch(JSON.stringify(getPublicPlans()),/plan_[A-Za-z0-9]+|secret|keyId/i);
   assert.throws(()=>getPlanEntitlements('made-up'),error=>error?.code==='UNKNOWN_PLAN');

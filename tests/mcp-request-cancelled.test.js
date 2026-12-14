@@ -9,7 +9,7 @@ const modernMeta=()=>({
 
 test('MCP preserves REQUEST_CANCELLED as an actionable tool result',async()=>{
   const registry={
-    list:()=>[],
+    list:()=>[{name:'kata_search_research'}],
     invoke:async()=>{throw new Error('REQUEST_CANCELLED');}
   };
   const response=await handleMcpRequest({

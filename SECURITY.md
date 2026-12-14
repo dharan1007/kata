@@ -19,3 +19,5 @@ Release invariants:
 - there is no fabricated `tasks/list`, background task polling, hidden task-input answering, or automatic task retry;
 - strict CSP, clickjacking protection, HSTS, MIME sniffing protection, origin keying, and restrictive Permissions Policy remain configured;
 - OpenAlex failures remain explicit and never become synthetic success data.
+
+The self-host HTTP server accepts only a loopback `Host` on its listener port, requires any browser `Origin` to match that request origin, and rejects cross-site Fetch Metadata before static or API dispatch. These checks reduce browser DNS-rebinding and CSRF exposure; they do not authenticate native local processes, which can forge headers. A network-facing deployment must keep the backend private and use a trusted proxy that validates public Host, Origin and user authentication before creating server-to-server backend requests.

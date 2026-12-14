@@ -2,8 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {inspectBrowserRuntime} from '../src/runtime-probe.js';
 
-function makeDocument({permission=true,crossFrame=false,api=true}={}){
-  const apiLink={href:'https://example.test/openapi.json',getAttribute:()=>'/openapi.json'};
+function matchesApiLink(link,selector){
+  const rel=String(link.rel??link.getAttribute?.('rel')??'').split(/\s+/);
+  return (selector.includes('[rel~="service-desc" i]')&&rel.some(token=>token.toLowerCase()==='service-desc'))||
+    (selector.includes('[rel~="api-catalog" i]')&&rel.some(token=>token.toLowerCase()==='api-catalog'))||
+    (selector.includes('link[type="application/openapi+json"]')&&link.type==='application/openapi+json')||
+    (selector.includes('link[type="application/vnd.oai.openapi+json"]')&&link.type==='application/vnd.oai.openapi+json');
+}
+
+function makeDocument({permission=true,crossFrame=false,api=true,apiLinks=null,catalogLinks=[]}={}){
+  const links=apiLinks??(api?[{href:'https://example.test/openapi.json',rel:'service-desc',getAttribute:()=>'/openapi.json'}]:[]);
+  links.push(...catalogLinks);
   const meta={content:"default-src 'self'"};
   const shadowHost={localName:'app-shell',children:[],shadowRoot:{children:[]}};
   const frame=crossFrame?{localName:'iframe',children:[],shadowRoot:null,get contentDocument(){throw new Error('cross origin')}}:{localName:'iframe',children:[],shadowRoot:null,contentDocument:{documentElement:{}}};
@@ -18,8 +27,7 @@ function makeDocument({permission=true,crossFrame=false,api=true}={}){
       return null;
     },
     querySelectorAll(selector){
-      if(selector.includes('service-desc'))return api?[apiLink]:[];
-      return[];
+      return links.filter(link=>matchesApiLink(link,selector));
     }
   };
 }
@@ -53,6 +61,47 @@ test('runtime probe does not claim an API when no machine-readable service decla
   const result=inspectBrowserRuntime({document,window,navigator:{},isSecureContext:true});
   assert.equal(result.environment.api,'unknown');
   assert.deepEqual(result.runtime.declaredApiDescriptions,[]);
+});
+
+test('runtime probe matches service-desc as a case-insensitive rel token and deduplicates declarations',()=>{
+  const document=makeDocument({apiLinks:[
+    {href:'https://example.test/openapi.json',rel:'service-desc'},
+    {href:'https://example.test/alternate.json',rel:'alternate SERVICE-DESC'},
+    {href:'https://example.test/openapi.json',rel:'alternate service-desc'},
+    {href:'https://example.test/unrelated.json',rel:'alternate'},
+    {href:'https://example.test/hinted-openapi.json',type:'application/openapi+json'},
+    {href:'https://example.test/hinted-vendor-openapi.json',type:'application/vnd.oai.openapi+json'}
+  ]});
+  const window={location:{href:'https://example.test/app',origin:'https://example.test'}};window.top=window;
+  const result=inspectBrowserRuntime({document,window,navigator:{},isSecureContext:true});
+  assert.deepEqual(result.runtime.declaredApiDescriptions,[
+    'https://example.test/openapi.json',
+    'https://example.test/alternate.json',
+    'https://example.test/hinted-openapi.json',
+    'https://example.test/hinted-vendor-openapi.json'
+  ]);
+});
+
+test('runtime probe records unique api-catalog link relations without treating unrelated links as catalogs',()=>{
+  const document=makeDocument({api:false,catalogLinks:[
+    {href:'https://example.test/catalog.json',rel:'api-catalog'},
+    {href:'https://example.test/catalog.json',rel:'alternate API-CATALOG'},
+    {href:'https://example.test/unrelated.json',rel:'alternate'}
+  ]});
+  const window={location:{href:'https://example.test/app',origin:'https://example.test'}};window.top=window;
+  const result=inspectBrowserRuntime({document,window,navigator:{},isSecureContext:true});
+  assert.deepEqual(result.runtime.declaredApiDescriptions,[]);
+  assert.deepEqual(result.runtime.declaredApiCatalogs,['https://example.test/catalog.json']);
+  assert.deepEqual(result.evidence.find(item=>item.key==='declaredApiCatalogs').value,result.runtime.declaredApiCatalogs);
+});
+
+test('runtime probe bounds inspected api-catalog relation links and reports truncation',()=>{
+  const catalogLinks=Array.from({length:15},(_,index)=>({href:`https://example.test/catalog-${index}.json`,rel:'api-catalog'}));
+  const document=makeDocument({api:false,catalogLinks}),window={location:{href:'https://example.test/app',origin:'https://example.test'}};window.top=window;
+  const result=inspectBrowserRuntime({document,window,navigator:{},isSecureContext:true});
+  assert.equal(result.runtime.declaredApiCatalogs.length,12);
+  assert.equal(result.runtime.declaredApiCatalogsTruncated,true);
+  assert.equal(result.evidence.find(item=>item.key==='declaredApiCatalogsTruncated').value,true);
 });
 
 test('runtime probe reports blocked tools policy only when policy introspection establishes denial',()=>{
@@ -147,13 +196,13 @@ test('runtime probe traverses accessible iframe documents under the same bounded
 });
 
 test('runtime probe reports WebMCP and permissions evidence for accessible iframe documents',()=>{
-  const frameApiLink={href:'https://app.example.test/frame-openapi.json',getAttribute:()=>'/frame-openapi.json'};
+  const frameApiLink={href:'https://app.example.test/frame-openapi.json',rel:'alternate service-desc',getAttribute:()=>'/frame-openapi.json'};
   const frameDocument={
     URL:'https://app.example.test/microfrontend',
     modelContext:{registerTool(){}},
     permissionsPolicy:{allowsFeature(name){return name==='tools'?false:true;}},
     documentElement:{localName:'html',children:[],shadowRoot:null},
-    querySelectorAll(selector){return selector.includes('service-desc')?[frameApiLink]:[];}
+    querySelectorAll(selector){return matchesApiLink(frameApiLink,selector)?[frameApiLink]:[];}
   };
   const frame={localName:'iframe',children:[],shadowRoot:null,contentDocument:frameDocument};
   const document={

@@ -6,8 +6,7 @@ export const REQUIRED_DEPLOYMENT_ROUTES=Object.freeze([
   Object.freeze({method:'GET',path:'/api/capabilities',purpose:'canonical interoperability capabilities'}),
   Object.freeze({method:'GET',path:'/api/agents',purpose:'agent bridge schemas'}),
   Object.freeze({method:'GET',path:'/api/openapi',purpose:'HTTP API contract'}),
-  Object.freeze({method:'GET',path:'/api/pricing',purpose:'public commercial plan metadata'}),
-  Object.freeze({method:'GET',path:'/api/readiness/commercial',purpose:'fail-closed commercial readiness evidence'}),
+  Object.freeze({method:'GET',path:'/api/pricing',purpose:'free core access metadata'}),
   Object.freeze({method:'POST',path:'/api/invoke',purpose:'canonical tool invocation'}),
   Object.freeze({method:'POST',path:'/api/mcp',purpose:'MCP Streamable HTTP transport'})
 ]);
@@ -22,6 +21,9 @@ function providerProvenance(verification){if(verification.clean===false)return'd
 export function resolveSourceIdentity(env=process.env,evidence={}){
   const githubSha=validSha(env.GITHUB_SHA);
   if(githubSha){const verification=verificationFor(githubSha,evidence);return{sha:githubSha,provenance:providerProvenance(verification),authority:'github-actions',repository:env.GITHUB_REPOSITORY?.trim()||null,ref:env.GITHUB_REF?.trim()||null,verification};}
+
+  const cloudflareSha=validSha(env.CF_PAGES_COMMIT_SHA);
+  if(env.CF_PAGES==='1'&&cloudflareSha){const repository=env.KATA_SOURCE_REPOSITORY?.trim()||null,ref=env.CF_PAGES_BRANCH?.trim()||null;const providerBound=Boolean(repository&&/^[^/\s]+\/[^/\s]+$/.test(repository)&&ref);const verification=providerBound?{clean:null,headSha:cloudflareSha,headMatches:true,providerBound:true}:verificationFor(cloudflareSha,evidence);return{sha:cloudflareSha,provenance:providerBound?'source-bound':providerProvenance(verification),authority:'cloudflare-pages',repository,ref,verification};}
 
   const vercelSha=validSha(env.VERCEL_GIT_COMMIT_SHA);
   if(vercelSha){
