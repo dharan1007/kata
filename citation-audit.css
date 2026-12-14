@@ -39,3 +39,8 @@
 #audit-rows { padding-left: 20px; }
 #audit-rows li { margin-bottom: 14px; overflow-wrap: anywhere; }
 #audit-rows span, #audit-rows a { display: block; }
+.seo-footer { justify-content: flex-start; border-top: 1px solid #343030; border-bottom: 0; padding-block: 16px; }
+.citation-main pre { overflow-x: auto; max-width: 100%; }
+.citation-main dt { margin-top: .85rem; overflow-wrap: anywhere; }
+.citation-main dd { margin: .2rem 0 0; }
+.citation-panel h2:not(:first-child) { margin-top: 1.35rem; }

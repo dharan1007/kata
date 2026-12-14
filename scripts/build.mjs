@@ -23,7 +23,8 @@ await fs.rm(out,{recursive:true,force:true});
 await fs.mkdir(path.join(out,'src'),{recursive:true});
 
 const assets=[
-  'index.html','style.css','silk.css','instructions.css','robots.txt','pricing.html','citation-audit.css',
+  'index.html','style.css','silk.css','instructions.css','robots.txt','sitemap.xml','llms.txt','623a2af1f2039923c6269f1be9a52aa9.txt','pricing.html',
+  'verify-ai-citations.html','openalex-mcp.html','citation-audit-manifest.html','citation-audit.css',
   'fonts/doto-latin-900-normal.woff2','fonts/doto-LICENSE.txt',
   'fonts/instrument-serif-latin-400-normal.woff2','fonts/instrument-serif-latin-400-italic.woff2',
   'fonts/instrument-serif-LICENSE.txt',

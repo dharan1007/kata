@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>How to Verify AI Citations and DOIs · KATA</title>
+  <meta name="description" content="Check whether AI-generated DOIs exist and whether each DOI matches the intended paper title and year.">
+  <link rel="canonical" href="https://kata.dharan-poduvu.workers.dev/verify-ai-citations">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/citation-audit.css">
+</head>
+<body class="citation-page">
+  <header class="citation-nav">
+    <a class="citation-logo" href="/">KATA</a>
+    <a href="/pricing">Citation Audit Pass</a>
+  </header>
+  <main class="citation-main">
+    <h1>How to Verify AI Citations and DOIs</h1>
+    <p class="citation-lede">Check whether AI-generated DOIs exist and whether each DOI matches the intended paper title and year.</p>
+    <section class="citation-panel">
+      <h2>How can I check citations from ChatGPT or Claude?</h2>
+      <p>Look up each DOI in OpenAlex and compare the returned title and year with the intended source. If OpenAlex has no record, mark the reference unresolved and check the publisher or another DOI index before drawing a conclusion.</p>
+      <h2>Can a real DOI point to the wrong paper?</h2>
+      <p>Yes. An AI-generated citation can attach a valid DOI to a different title. For example, <a href="https://openalex.org/W2159974629">10.1038/nature12373</a> identifies <em>Nanometre-scale thermometry in a living cell</em>. A citation pairing it with a different paper can pass a DOI existence check and still be wrong.</p>
+      <h2>How does KATA detect a DOI-to-title mismatch?</h2>
+      <p>Use the <a href="/research">free research workspace</a> for individual lookups. In the <a href="/pricing">$19 Citation Audit Pass</a>, enter each citation as <code>Title | Year | DOI</code>. KATA checks the submitted title and year against the OpenAlex record using deterministic rules and flags disagreements.</p>
+    </section>
+  </main>
+  <footer class="citation-nav seo-footer" aria-label="KATA resources">
+    <a href="/verify-ai-citations">Verify AI Citations</a>
+    <a href="/openalex-mcp">OpenAlex MCP server</a>
+    <a href="/citation-audit-manifest">Citation audit manifest</a>
+  </footer>
+</body>
+</html>

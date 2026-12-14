@@ -62,6 +62,9 @@ export function landing() {
       <a class="silk-name" href="/" data-nav aria-label="KATA home">KATA</a>
       <nav aria-label="More about KATA">
         <a href="/learn" data-nav>Learn</a><a href="/developers" data-nav>Developers</a>
+        <a href="/verify-ai-citations">Verify AI Citations</a>
+        <a href="/openalex-mcp">OpenAlex MCP server</a>
+        <a href="/citation-audit-manifest">Citation audit manifest</a>
         <a href="https://github.com/dharan1007/kata/tree/codex/kata-research-core">GitHub <b aria-hidden="true">↗</b></a>
       </nav>
     </footer>

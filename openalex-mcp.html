@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Remote OpenAlex MCP Server · KATA</title>
+  <meta name="description" content="Connect the free KATA OpenAlex MCP server to Claude Code and discover its eight research and workflow tools.">
+  <link rel="canonical" href="https://kata.dharan-poduvu.workers.dev/openalex-mcp">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/citation-audit.css">
+</head>
+<body class="citation-page">
+  <header class="citation-nav">
+    <a class="citation-logo" href="/">KATA</a>
+    <a href="/pricing">Citation Audit Pass</a>
+  </header>
+  <main class="citation-main">
+    <h1>Remote OpenAlex MCP Server</h1>
+    <p class="citation-lede">Connect the free KATA OpenAlex MCP server to Claude Code and discover its eight research and workflow tools.</p>
+    <section class="citation-panel">
+      <h2>How do I connect KATA to Claude Code?</h2>
+      <pre><code>claude mcp add --transport http kata https://kata.dharan-poduvu.workers.dev/api/mcp</code></pre>
+      <p>KATA runs remotely over HTTPS using Streamable HTTP. Connecting to the public endpoint requires no KATA API key or npm installation. In Claude Code, use <code>claude mcp get kata</code> to check the connection.</p>
+      <h2>What JSON configuration can I use?</h2>
+      <p>For a Claude Code project, save this in <code>.mcp.json</code> or merge the entry into an existing file.</p>
+      <pre><code>{
+  "mcpServers": {
+    "kata": {
+      "type": "http",
+      "url": "https://kata.dharan-poduvu.workers.dev/api/mcp"
+    }
+  }
+}</code></pre>
+      <h2>What are the eight KATA MCP tools?</h2>
+      <dl>
+        <dt><code>kata_search_research</code></dt><dd>Search OpenAlex, Crossref, or both for scholarly works.</dd>
+        <dt><code>kata_plan_triage</code></dt><dd>Filter and prioritize a collection of works using explicit rules.</dd>
+        <dt><code>kata_diagnose_web_interop</code></dt><dd>Recommend an integration path from the supplied browser and API evidence.</dd>
+        <dt><code>kata_apply_command</code></dt><dd>Apply a command to the supplied research workspace state.</dd>
+        <dt><code>kata_compile_workflow</code></dt><dd>Compile demonstrated actions into a reusable workflow program.</dd>
+        <dt><code>kata_execute_program</code></dt><dd>Execute a workflow program with supplied inputs and workspace state.</dd>
+        <dt><code>kata_preview_automation</code></dt><dd>Preview the effects of an automation.</dd>
+        <dt><code>kata_run_automation</code></dt><dd>Execute an automation using its preview fingerprint.</dd>
+      </dl>
+    </section>
+  </main>
+  <footer class="citation-nav seo-footer" aria-label="KATA resources">
+    <a href="/verify-ai-citations">Verify AI Citations</a>
+    <a href="/openalex-mcp">OpenAlex MCP server</a>
+    <a href="/citation-audit-manifest">Citation audit manifest</a>
+  </footer>
+</body>
+</html>

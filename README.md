@@ -1,8 +1,8 @@
-# KATA
+# KATA — Remote OpenAlex MCP Server & Zero-Hallucination Citation Audit
 
-**Teach repeatable research and web-interoperability workflows once, then expose them as deterministic tools for humans, CI and agents.**
+KATA is a free remote OpenAlex MCP server and research workspace. Search scholarly works, check a DOI against its paper metadata, and preview repeatable research workflows. The optional $19 Citation Audit Pass checks a bibliography against OpenAlex and produces a signed verification manifest.
 
-KATA combines live scholarly search, a durable browser workspace, demonstration-derived workflow programs, browser/API interoperability diagnostics, and one canonical semantic engine exposed through HTTPS, MCP, WebMCP, model-native schemas and a dependency-free CLI.
+[Live KATA](https://kata.dharan-poduvu.workers.dev/) · [Remote MCP endpoint](https://kata.dharan-poduvu.workers.dev/api/mcp) · [Verify AI citations](https://kata.dharan-poduvu.workers.dev/verify-ai-citations) · [OpenAlex MCP setup](https://kata.dharan-poduvu.workers.dev/openalex-mcp) · [Citation Audit Pass](https://kata.dharan-poduvu.workers.dev/pricing) · [Manifest format](https://kata.dharan-poduvu.workers.dev/citation-audit-manifest)
 
 [Production contract](docs/PRODUCTION.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) | [Glama MCP listing](https://glama.ai/mcp/servers/dharan1007/kata)
 

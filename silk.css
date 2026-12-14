@@ -273,3 +273,4 @@
 @media (forced-colors: active) {
   .silk-initial { background: none; color: CanvasText; -webkit-text-stroke: 0 }
 }
+.silk footer nav { flex-wrap: wrap; gap: 12px 24px }

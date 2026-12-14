@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Citation Audit Manifest · KATA</title>
+  <meta name="description" content="Learn how KATA hashes bibliography lines with SHA-256 and signs citation results with ECDSA P-256.">
+  <link rel="canonical" href="https://kata.dharan-poduvu.workers.dev/citation-audit-manifest">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/citation-audit.css">
+</head>
+<body class="citation-page">
+  <header class="citation-nav">
+    <a class="citation-logo" href="/">KATA</a>
+    <a href="/pricing">Citation Audit Pass</a>
+  </header>
+  <main class="citation-main">
+    <h1>Citation Audit Manifest</h1>
+    <p class="citation-lede">Learn how KATA hashes bibliography lines with SHA-256 and signs citation results with ECDSA P-256.</p>
+    <section class="citation-panel">
+      <h2>What does a signed citation audit record?</h2>
+      <p>The <a href="/pricing">$19 Citation Audit Pass</a> records what KATA found in OpenAlex when the audit ran. Results can include matches, mismatches, and unresolved references. The manifest records citation metadata checks. It does not establish that a source supports a claim.</p>
+      <h2>What does hashing keep out of the manifest?</h2>
+      <p>KATA hashes the submitted input and each trimmed, nonempty line with SHA-256. The downloadable manifest includes hashes and citation evidence instead of reproducing the draft text. The server still receives what you paste, and the manifest can expose DOIs and matched paper metadata. Hashes do not encrypt predictable text.</p>
+      <h2>How can I verify the signature?</h2>
+      <p>Hash the exact UTF-8 <code>payload</code> string and compare it with <code>sha256</code>. Verify the base64url-encoded P1363 signature over those same bytes using ECDSA P-256 with SHA-256 and a trusted copy of KATA’s signing public key. A key included in the file alone cannot establish who signed it.</p>
+      <h2>What does the JSON look like?</h2>
+      <p>This example uses a real OpenAlex record and a separate example signing key.</p>
+      <pre><code>{
+  "payload": "{\"schemaVersion\":1,\"source\":\"OpenAlex\",\"auditedAt\":\"2026-12-15T00:00:00.000Z\",\"inputSha256\":\"8b459c1fc1ee5c7613739d90d14428607a4b380ebb1ce0874be7ac2864459a2e\",\"entries\":[{\"line\":1,\"sourceSha256\":\"8b459c1fc1ee5c7613739d90d14428607a4b380ebb1ce0874be7ac2864459a2e\",\"doi\":\"10.1038/nature12373\",\"status\":\"doi_found\",\"work\":{\"id\":\"https://openalex.org/W2159974629\",\"doi\":\"10.1038/nature12373\",\"title\":\"Nanometre-scale thermometry in a living cell\",\"year\":2013}}]}",
+  "sha256": "213c533bb9200e3c7aeb810dc583302b10a2dbf8e8171d41de325d51aa2ec899",
+  "signature": {
+    "algorithm": "ECDSA-P256-SHA256",
+    "encoding": "base64url-p1363",
+    "publicKey": {
+      "kty": "EC",
+      "x": "Z1C0zezEmS4fO5kV6A_bNIZHrMW_1x52lr48RFzaA6Q",
+      "y": "1zHTaTB11YEG93e3bn1PpT7LTu9IQyBWK5N68tQOImA",
+      "crv": "P-256"
+    },
+    "value": "e1ROtzQoxw389dlT7oL79HKW1dD28fumQ63BuKZY2iXfa1AQ6WR6THAP1pUPMfvPDkfW8XpbaE2uHsTHLNebYw"
+  }
+}</code></pre>
+    </section>
+  </main>
+  <footer class="citation-nav seo-footer" aria-label="KATA resources">
+    <a href="/verify-ai-citations">Verify AI Citations</a>
+    <a href="/openalex-mcp">OpenAlex MCP server</a>
+    <a href="/citation-audit-manifest">Citation audit manifest</a>
+  </footer>
+</body>
+</html>

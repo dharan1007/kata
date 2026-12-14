@@ -1,34 +1,24 @@
 # KATA
 
-> Deterministic research automation for humans and agents: live scholarly search, durable browser workspace, reusable workflow programs, HTTPS, remote MCP, browser WebMCP and model-native tool schemas from one canonical engine.
+> KATA is an open-source research workspace and free remote OpenAlex MCP server. It searches scholarly records and lets users preview and replay research workflows.
 
-Canonical repository: https://github.com/dharan1007/kata
-Live product: the Cloudflare Worker origin configured in PUBLIC_BASE_URL
-Remote MCP endpoint: /api/mcp on that origin
+## Public links
 
-## Start here
+- [KATA](https://kata.dharan-poduvu.workers.dev/): Product and research workspace.
+- [Remote MCP endpoint](https://kata.dharan-poduvu.workers.dev/api/mcp): Use Streamable HTTP. The public endpoint requires no KATA token.
+- [OpenAlex MCP setup](https://kata.dharan-poduvu.workers.dev/openalex-mcp): Setup command and client configuration.
+- [Verify AI citations](https://kata.dharan-poduvu.workers.dev/verify-ai-citations): Check DOI existence and DOI-to-title mismatches.
+- [Citation Audit Pass](https://kata.dharan-poduvu.workers.dev/pricing): $19 USD one-time per audit. The pass checks supported references against OpenAlex and reports matches, mismatches, or unresolved citations.
+- [Citation audit manifest](https://kata.dharan-poduvu.workers.dev/citation-audit-manifest): The downloadable JSON includes SHA-256 hashes for the input, trimmed citation lines and the payload, plus an ECDSA P-256 signature over the payload using SHA-256.
+- [Source repository](https://github.com/dharan1007/kata): MIT-licensed KATA source.
 
-- README: https://github.com/dharan1007/kata/blob/main/README.md
-- Security: https://github.com/dharan1007/kata/blob/main/SECURITY.md
-- Roadmap: https://github.com/dharan1007/kata/blob/main/ROADMAP.md
-- Contributing: https://github.com/dharan1007/kata/blob/main/CONTRIBUTING.md
-- MCP Registry metadata: /server.json on the Worker
-- Live capabilities: /api/capabilities on the Worker
-- Live OpenAPI: /api/openapi on the Worker
+## MCP tools
 
-## Core facts
-
-- Node.js: 24.x release/runtime contract.
-- Runtime npm dependencies: none in the current package.
-- Production research connector: OpenAlex.
-- Upstream failures: explicit; no synthetic success fallback.
-- Workspace: browser-owned durable versioned state.
-- Programs: two-demonstration anti-unification into validated reusable programs.
-- Agent surfaces: generic HTTPS, remote MCP, browser WebMCP, OpenAI/Anthropic/Gemini-style schemas.
-- Remote MCP: `/api/mcp`.
-- Security: canonical schema validation, bounded bodies, origin controls, no arbitrary shell/eval URL-fetch tool.
-- License: MIT.
-
-## Current boundary
-
-Browser triggers run while KATA is open. The current release is not an unattended authenticated cloud scheduler. Protocol behavior must be read from the checked-in tests and `/api/capabilities`; do not infer support from project marketing alone.
+- `kata_search_research`: Search OpenAlex, Crossref, or both for scholarly works.
+- `kata_plan_triage`: Filter and prioritize a collection of works using explicit rules.
+- `kata_diagnose_web_interop`: Recommend an integration path from the supplied browser and API evidence.
+- `kata_apply_command`: Apply a command to the supplied research workspace state.
+- `kata_compile_workflow`: Compile demonstrated actions into a reusable workflow program.
+- `kata_execute_program`: Execute a workflow program with supplied inputs and workspace state.
+- `kata_preview_automation`: Preview the effects of an automation.
+- `kata_run_automation`: Execute an automation using its preview fingerprint.
