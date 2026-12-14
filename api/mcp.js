@@ -4,6 +4,33 @@ import {allowedMcpOrigins,handleMcpRequest,MCP_VERSION} from '../lib/server/mcp.
 const SERVER_INFO={name:'kata-webmcp',version:'3.0.0'};
 const SERVER_INFO_META='io.modelcontextprotocol/serverInfo';
 
+const BROWSER_MCP_HELP=`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Connect to KATA MCP</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/citation-audit.css">
+</head>
+<body class="citation-page">
+  <header class="citation-nav">
+    <a class="citation-logo" href="/">KATA</a>
+    <a href="/research">Research workspace</a>
+  </header>
+  <main class="citation-main">
+    <h1>Connect to KATA MCP</h1>
+    <p class="citation-lede">Add the URL from your address bar as a remote server in your MCP client. Choose Streamable HTTP if prompted.</p>
+    <section class="citation-panel" aria-labelledby="mcp-connection">
+      <h2 id="mcp-connection">Connection details</h2>
+      <p>Your MCP client sends HTTP POST requests to <code>/api/mcp</code>. Opening the URL in a browser sends GET and shows this help page.</p>
+      <p><a href="/developers">Open KATA developer tools</a></p>
+    </section>
+  </main>
+</body>
+</html>`;
+
 function applyCors(req,res,origins){
   const origin=req.headers?.origin??req.headers?.Origin;
   if(!origin)return true;
@@ -77,7 +104,19 @@ export default async function handler(req,res,{env=process.env}={}){
     return res.status(204).end();
   }
   if(!corsAllowed)return send(res,403,{error:'ORIGIN_NOT_ALLOWED'},{Vary:'Origin'});
-  if(req.method!=='POST')return send(res,405,{error:'METHOD_NOT_ALLOWED'},{Allow:'POST, OPTIONS'});
+  if(req.method!=='POST'){
+    res.setHeader('Allow','POST, OPTIONS');
+    if(req.method==='GET'){
+      res.setHeader('Vary','Accept, Origin');
+      res.setHeader('Cache-Control','no-store');
+      const accepted=acceptedMediaTypes(req);
+      if(accepted.has('text/html')&&!accepted.has('text/event-stream')&&!accepted.has('application/json')){
+        res.setHeader('Content-Type','text/html; charset=utf-8');
+        return res.status(405).end(BROWSER_MCP_HELP);
+      }
+    }
+    return send(res,405,{error:'METHOD_NOT_ALLOWED'});
+  }
   if(requestMediaType(req)!=='application/json')return send(res,415,transportErrorBody(req,{code:-32600,message:'MCP POST requests require Content-Type: application/json'}));
   if(!acceptsMcpResponses(req))return send(res,406,transportErrorBody(req,{code:-32000,message:'Not Acceptable: MCP clients must accept both application/json and text/event-stream'}));
   const cancellation=requestCancellation(req,res);
