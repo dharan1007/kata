@@ -91,6 +91,7 @@ export function mountLibrary(page,ctx){
   for(const [name,value] of [['Saved order','saved'],['Newest publication','year'],['Most cited','citations'],['Title','title']])order.append(new Option(name,value));
   const collection=collectionControls(state,ctx,box,status,filter);
   const reviewBatch=el('div');
+  const works=Object.values(state.workspace.savedWorks);
   const suspected=new Map();
   for(const w of works){
     const title=text(w.title).normalize('NFKC').toLowerCase().replace(/\s+/g,' ');
@@ -160,7 +161,6 @@ export function mountLibrary(page,ctx){
   destination.addEventListener('change',()=>reviewBatch.replaceChildren());
   tag.addEventListener('input',()=>reviewBatch.replaceChildren());
   order.addEventListener('change',filter);
-  const works=Object.values(state.workspace.savedWorks);
   let selected=[];
   function filter(){
     const q=query.value.trim().toLowerCase();
