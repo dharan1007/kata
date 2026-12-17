@@ -1,5 +1,5 @@
 import {renderApiReference, maskSensitiveOutput, refreshMcpExample} from './api-reference.js';
-import {landing} from './landing.js';
+import {landing, mountBook} from './landing.js';
 import {installInstructions,instructionButton} from './instructions.js';
 import {createWebMcpRegistry} from './webmcp.js';
 import {installWorkflowStudio} from './workflow-studio.js';
@@ -177,6 +177,7 @@ function downloadCitations(workspace){
 }
 
 export function createApp(root,{storageBackend}={}){
+  let disposeBook=()=>{};
   if(!root)throw new Error('APP_ROOT_MISSING');
   let storageConflict=false;
   let persistenceUnavailable=false;
@@ -514,7 +515,10 @@ export function createApp(root,{storageBackend}={}){
   function shell(content){return`<div class="shell">${nav()}<main class="stage">${recoveryNotice()}${state.recording?`<div class="global-record"><span>${state.recordingPaused?'PAUSED':'REC'} Demo ${state.recording}</span><button data-stop-recording>Stop</button></div>`:''}${content}</main></div>`;}
   function render(){
     if(workspaceTransaction||disposed)return;
-    renderContent();syncResearchControls();if(route==='/developers'&&!apiReferenceStarted)void loadApiReference();
+    disposeBook();
+    renderContent();
+    disposeBook=route==='/'?mountBook(root):()=>{};
+    syncResearchControls();if(route==='/developers'&&!apiReferenceStarted)void loadApiReference();
   }
   function updateStatus(){
     if(route==='/')return;
@@ -747,5 +751,5 @@ export function createApp(root,{storageBackend}={}){
   }catch(error){const message=human(error.message,error.details);if(form.dataset.form==='search')researchError=message;activity(message,'human','error',{code:error.message});developerOutput=JSON.stringify({ok:false,error:error.message,details:error.details??null},null,2);render();}});
   async function refreshHealth(){try{health=await request('/api/health');}catch(error){health={ok:false,error:error.message};}updateStatus();}
   const pop=()=>{showSensitiveOutput=false;showApiSearchSecrets=false;route=location.pathname;render();};window.addEventListener('popstate',pop);render();refreshHealth();refreshDeveloperTools();registry.refresh();queueMicrotask(()=>{if(state.automations.some(a=>a.enabled&&a.trigger==='WORKSPACE_OPEN'))void runTrigger('WORKSPACE_OPEN',Object.values(state.workspace.knownWorks));});
-  return{dispose(){disposed=true;window.removeEventListener('popstate',pop);registry.dispose();disposeWorkflowStudio();disposeInstructions();},navigate};
+  return{dispose(){disposed=true;disposeBook();window.removeEventListener('popstate',pop);registry.dispose();disposeWorkflowStudio();disposeInstructions();},navigate};
 }
